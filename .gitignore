@@ -1,0 +1,17 @@
+# ambiente e caches
+.venv/
+__pycache__/
+*.pyc
+# intermediário regenerado por src/load.py
+data/processed/
+# build LaTeX
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.toc
+relatorio/*.synctex.gz
+relatorio/*.bbl
+relatorio/*.blg
+relatorio/main.zip
+relatorio/main.pdf
+relatorio/figures/

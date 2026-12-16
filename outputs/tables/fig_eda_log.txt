@@ -1,0 +1,16 @@
+
+client13
+  dl_mbps    n= 644 média=    593.93 dp=    22.025 assimetria=-17.84 min=132.99 max=601.26 zeros=0
+  ul_mbps    n= 644 média=    294.76 dp=    16.585 assimetria= -8.80 min=56.826 max=302.86 zeros=0
+  rtt_dl_ms  n= 644 média=    11.748 dp=    5.6561 assimetria= 12.75 min=7 max=117.03 zeros=0
+  rtt_ul_ms  n= 644 média=    12.986 dp=    4.9948 assimetria=  9.37 min=7.682 max=89.417 zeros=0
+  loss       n= 644 média=  0.053361 dp=  0.012125 assimetria= -0.57 min=0 max=0.085713 zeros=1
+  corr(log RTT, log tput) = -0.466
+
+client12
+  dl_mbps    n= 640 média=    464.77 dp=    284.88 assimetria= -0.55 min=16.424 max=811.9 zeros=0
+  ul_mbps    n= 640 média=    92.171 dp=    30.423 assimetria= -0.12 min=2.6615 max=170.88 zeros=0
+  rtt_dl_ms  n= 640 média=    86.485 dp=    103.83 assimetria=  0.64 min=4.088 max=347.75 zeros=0
+  rtt_ul_ms  n= 640 média=    73.462 dp=    97.298 assimetria=  1.07 min=6.242 max=360.23 zeros=0
+  loss       n= 640 média=0.00063805 dp= 0.0043043 assimetria= 16.78 min=0 max=0.085888 zeros=220
+  corr(log RTT, log tput) = -0.975

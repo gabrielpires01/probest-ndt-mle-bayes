@@ -1,0 +1,48 @@
+chi2_1 crítico (alpha=0.05) = 3.8415
+
+          A         B   variável  modelo  principal   nA   nB      mA      mB       m       k         W  W_loglik  chi2_crit      p_valor         decisão     p_Welch  sigma2  dif_min_detectavel
+0  server01  server02    dl_mbps   gamma       True  536  574 642.229 637.072 639.562 2.72121 0.0490233 0.0490233    3.84146     0.824772  não rejeita H0    0.753229     NaN                 NaN
+1  server01  server02  rtt_dl_ms  normal       True  536  574 11.2942 11.4225 11.3606     NaN  0.781465  0.781465    3.84146     0.376694  não rejeita H0    0.375563 5.84411            0.284597
+2  server01  server02    ul_mbps   gamma      False  536  575 437.093 441.352 439.298 1.21147  0.031598  0.031598    3.84146     0.858913  não rejeita H0    0.825287     NaN                 NaN
+3  server01  server02  rtt_ul_ms  normal      False  536  575 12.6357 13.0605 12.8556     NaN   2.89075   2.89075    3.84146    0.0890895  não rejeita H0   0.0889104 17.3199            0.489736
+4  client12  client13    dl_mbps   gamma       True  640  644 464.766 593.933 529.551 2.73013   52.5588   52.5588    3.84146  4.17547e-13      rejeita H0 1.03211e-27     NaN                 NaN
+5  client12  client13  rtt_dl_ms  normal       True  640  644 86.4853 11.7478 49.0001     NaN   333.171   333.171    3.84146   1.9594e-74      rejeita H0 6.46668e-60 5381.59             8.02515
+6  client12  client13    ul_mbps   gamma      False  640  644 92.1712 294.765 193.783 2.66427   1094.82   1094.82    3.84146 4.41395e-240      rejeita H0           0     NaN                 NaN
+7  client12  client13  rtt_ul_ms  normal      False  640  644 73.4621 12.9864 43.1301     NaN   248.525   248.525    3.84146  5.44568e-56      rejeita H0 2.84775e-47 4723.82             7.51873
+
+max |W - W_loglik| / max(1, W) = 7.230951948322684e-13
+
+=== Sensibilidade ao parâmetro conhecido ===
+           A         B   variável                escolha   param         W      p_valor         decisão
+0   server01  server02    dl_mbps   k MLE conjunto (D12) 2.72121 0.0490233     0.824772  não rejeita H0
+1   server01  server02    dl_mbps          k MLE só de A  2.9062 0.0523558     0.819014  não rejeita H0
+2   server01  server02    dl_mbps          k MLE só de B 2.56963 0.0462925     0.829645  não rejeita H0
+3   server01  server02    dl_mbps     k momentos (ȳ²/s²) 5.48549 0.0988224     0.753247  não rejeita H0
+4   server01  server02  rtt_dl_ms  σ² comum sob H1 (D12) 5.84411  0.781465     0.376694  não rejeita H0
+5   server01  server02  rtt_dl_ms        σ² total sob H0 5.84823  0.780915     0.376861  não rejeita H0
+6   server01  server02  rtt_dl_ms             σ² só de A 5.19824  0.878561     0.348596  não rejeita H0
+7   server01  server02  rtt_dl_ms             σ² só de B 6.44723  0.708361     0.399988  não rejeita H0
+8   server01  server02    ul_mbps   k MLE conjunto (D12) 1.21147  0.031598     0.858913  não rejeita H0
+9   server01  server02    ul_mbps          k MLE só de A 1.28916 0.0336243     0.854508  não rejeita H0
+10  server01  server02    ul_mbps          k MLE só de B 1.14767 0.0299339      0.86264  não rejeita H0
+11  server01  server02    ul_mbps     k momentos (ȳ²/s²) 1.86448 0.0486299     0.825465  não rejeita H0
+12  server01  server02  rtt_ul_ms  σ² comum sob H1 (D12) 17.3199   2.89075    0.0890895  não rejeita H0
+13  server01  server02  rtt_ul_ms        σ² total sob H0  17.365   2.88325    0.0895054  não rejeita H0
+14  server01  server02  rtt_ul_ms             σ² só de A 16.1278   3.10442    0.0780799  não rejeita H0
+15  server01  server02  rtt_ul_ms             σ² só de B 18.4312   2.71646    0.0993181  não rejeita H0
+16  client12  client13    dl_mbps   k MLE conjunto (D12) 2.73013   52.5588  4.17547e-13      rejeita H0
+17  client12  client13    dl_mbps          k MLE só de A 1.48482   28.5848  8.96814e-08      rejeita H0
+18  client12  client13    dl_mbps          k MLE só de B 348.782   6714.55            0      rejeita H0
+19  client12  client13    dl_mbps     k momentos (ȳ²/s²) 6.25927     120.5  4.91706e-28      rejeita H0
+20  client12  client13  rtt_dl_ms  σ² comum sob H1 (D12) 5381.59   333.171   1.9594e-74      rejeita H0
+21  client12  client13  rtt_dl_ms        σ² total sob H0    6778   264.531  1.76572e-59      rejeita H0
+22  client12  client13  rtt_dl_ms             σ² só de A 10764.7   166.562  4.16874e-38      rejeita H0
+23  client12  client13  rtt_dl_ms             σ² só de B  31.942   56132.6            0      rejeita H0
+24  client12  client13    ul_mbps   k MLE conjunto (D12) 2.66427   1094.82 4.41395e-240      rejeita H0
+25  client12  client13    ul_mbps          k MLE só de A  6.7581   2777.09            0      rejeita H0
+26  client12  client13    ul_mbps          k MLE só de B 173.135   71145.7            0      rejeita H0
+27  client12  client13    ul_mbps     k momentos (ȳ²/s²) 3.45806   1421.01 5.71712e-311      rejeita H0
+28  client12  client13  rtt_ul_ms  σ² comum sob H1 (D12) 4723.82   248.525  5.44568e-56      rejeita H0
+29  client12  client13  rtt_ul_ms        σ² total sob H0 5638.14   208.222  3.35519e-47      rejeita H0
+30  client12  client13  rtt_ul_ms             σ² só de A 9452.11   124.204  7.60214e-29      rejeita H0
+31  client12  client13  rtt_ul_ms             σ² só de B 24.9094   47130.2            0      rejeita H0

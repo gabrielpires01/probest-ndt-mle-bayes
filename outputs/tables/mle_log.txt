@@ -1,0 +1,15 @@
+    cliente   variável    n              modelo       k       beta      mu  sigma2         p  média_obs  média_modelo  var_obs(1/n)  var_modelo  razão_var obs/modelo     KS_D
+0  client13    dl_mbps  644               Gamma 348.782   0.587241     NaN     NaN       NaN    593.933       593.933       484.334      1011.4              0.478877 0.402375
+1  client13    ul_mbps  644               Gamma 173.135   0.587366     NaN     NaN       NaN    294.765       294.765       274.629     501.841              0.547243 0.350738
+2  client13  rtt_dl_ms  644              Normal     NaN        NaN 11.7478  31.942       NaN    11.7478       11.7478        31.942      31.942                     1 0.265417
+3  client13  rtt_ul_ms  644              Normal     NaN        NaN 12.9864 24.9094       NaN    12.9864       12.9864       24.9094     24.9094                     1 0.268624
+4  client13       loss  644  Binomial(n_t=1000)     NaN        NaN     NaN     NaN 0.0533649    53.3649       53.3649       146.592     50.5171               2.90183      NaN
+5  client12    dl_mbps  640               Gamma 1.48482 0.00319476     NaN     NaN       NaN    464.766       464.766       81027.4      145477              0.556976 0.342086
+6  client12    ul_mbps  640               Gamma  6.7581  0.0733212     NaN     NaN       NaN    92.1712       92.1712       924.111     1257.09               0.73512 0.110169
+7  client12  rtt_dl_ms  640              Normal     NaN        NaN 86.4853 10764.7       NaN    86.4853       86.4853       10764.7     10764.7                     1 0.392605
+8  client12  rtt_ul_ms  640              Normal     NaN        NaN 73.4621 9452.11       NaN    73.4621       73.4621       9452.11     9452.11                     1  0.40947
+9  client12       loss  640  Binomial(n_t=1000)     NaN        NaN     NaN     NaN 0.0006125     0.6125        0.6125        18.653    0.612125               30.4725      NaN
+
+Verificação k Newton vs scipy (rel.) / p vs média contagens (abs.): max = 2.490299233994176e-13
+client13: perda média (fração) = 0.053361; p_hat (contagens) = 0.0533649; zeros antes/depois do arredondamento = 1/2 de 644
+client12: perda média (fração) = 0.000638046; p_hat (contagens) = 0.0006125; zeros antes/depois do arredondamento = 220/463 de 640

@@ -1,0 +1,13 @@
+Sentinelas (valores negativos -> NaN):
+  download_throughput_bps    5 linha(s) [-1.0]
+  upload_throughput_bps      2 linha(s) [-1.0]
+  rtt_download_sec           5 linha(s) [-0.001]
+  rtt_upload_sec             2 linha(s) [-1.0]
+  packet_loss_percent        5 linha(s) [-1.0]
+Linhas: 7087; linhas com algum NaN: 7
+            count        mean         std       min         25%         50%         75%         max
+dl_mbps    7082.0  506.657021  335.061080  0.953016  164.626839  596.125089  848.968057  933.267054
+ul_mbps    7085.0  378.267471  301.385182  0.333694   97.336194  297.936321  670.191987  921.449986
+rtt_dl_ms  7082.0   48.481580   67.869752  2.000000    8.000000   11.578500  115.000000  398.051000
+rtt_ul_ms  7085.0   37.486502   61.109167  2.000000    4.919000   10.861000   17.725000  360.227000
+loss       7082.0    0.019012    0.034503  0.000000    0.000015    0.001926    0.020578    0.223891

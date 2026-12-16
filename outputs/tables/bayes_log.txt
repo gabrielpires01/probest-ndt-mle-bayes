@@ -1,0 +1,85 @@
+=== PRIOR PRINCIPAL ===
+    cliente   variável  n_treino  n_teste      inicio_teste  theta_MLE_treino  E[theta|dados]   dif_rel_%  E_pred  media_teste  Var_pred  var_teste  cobertura_IC95_pred
+0  client13    dl_mbps       450      194  2025-08-22 01:39          0.516276        0.516283  0.00138803 594.104      593.527   1153.31    464.372             0.994845
+1  client13    ul_mbps       450      194  2025-08-22 01:39          0.882046         0.88206  0.00156427 294.798      294.683   334.963    413.465             0.984536
+2  client13  rtt_dl_ms       450      194  2025-08-22 01:39           11.7102         11.7105  0.00235942 11.7105      11.8349   32.5438    30.7027             0.989691
+3  client13  rtt_ul_ms       450      194  2025-08-22 01:39           12.7899         12.7899 0.000563873 12.7899      13.4422   8.74104     62.161             0.969072
+4  client13       loss       450      194  2025-08-22 01:39         0.0531933       0.0531953  0.00373317 53.1953      53.7629   50.4774    153.645             0.798969
+5  client12    dl_mbps       448      192  2025-08-21 17:26        0.00317354      0.00318268    0.287981 461.339      471.301    145718    80671.7                    1
+6  client12    ul_mbps       448      192  2025-08-21 17:26         0.0692446       0.0692798   0.0507802 92.6919      90.9216   1341.85     692.17             0.973958
+7  client12  rtt_dl_ms       448      192  2025-08-21 17:26            87.513         87.4221   -0.103892 87.4221      84.0872   10908.7      10477                    1
+8  client12  rtt_ul_ms       448      192  2025-08-21 17:26           77.7769         77.7158  -0.0785829 77.7158      63.3943   9901.37    8310.36             0.994792
+9  client12       loss       448      192  2025-08-21 17:26       0.000741071       0.0007433    0.300757  0.7433       0.3125  0.744404   0.308594                    1
+
+=== POSTERIOR (parâmetros) ===
+    cliente   variável  mu0  t0sq  a0       b0  sigma2       k     mun      tnsq      an      bn
+0  client13    dl_mbps  NaN   NaN   2 0.163013     NaN 306.724     NaN       NaN  138028  267349
+1  client13    ul_mbps  NaN   NaN   2 0.192288     NaN 260.027     NaN       NaN  117014  132660
+2  client13  rtt_dl_ms   50 10000 NaN      NaN 32.4717     NaN 11.7105 0.0721587     NaN     NaN
+3  client13  rtt_ul_ms   50 10000 NaN      NaN 8.72166     NaN 12.7899 0.0193814     NaN     NaN
+4  client13       loss  NaN   NaN   1        1     NaN     NaN     NaN       NaN   23938  426064
+5  client12    dl_mbps  NaN   NaN   2  34.1049     NaN 1.46607     NaN       NaN 658.797  206994
+6  client12    ul_mbps  NaN   NaN   2  7.78884     NaN 6.41944     NaN       NaN 2877.91 41540.4
+7  client12  rtt_dl_ms   50 10000 NaN      NaN 10884.5     NaN 87.4221   24.2368     NaN     NaN
+8  client12  rtt_ul_ms   50 10000 NaN      NaN 9879.37     NaN 77.7158   22.0036     NaN     NaN
+9  client12       loss  NaN   NaN   1        1     NaN     NaN     NaN       NaN     333  447669
+
+=== SENSIBILIDADE À PRIOR ===
+     cliente   variável        prior  theta_MLE_treino  E[theta|dados]    dif_rel_%   E_pred  media_teste  cobertura_IC95_pred
+11  client12    dl_mbps  informativa        0.00317354      0.00301417     -5.02207  486.762      471.301                    1
+5   client12    dl_mbps    principal        0.00317354      0.00318268     0.287981  461.339      471.301                    1
+10  client12    dl_mbps         vaga        0.00317354      0.00317355  0.000151771  462.669      471.301                    1
+19  client12       loss  informativa       0.000741071       0.0107892      1355.89  10.7892       0.3125                    0
+9   client12       loss    principal       0.000741071       0.0007433     0.300757   0.7433       0.3125                    1
+18  client12       loss         vaga       0.000741071     0.000742186     0.150379 0.742186       0.3125                    1
+15  client12  rtt_dl_ms  informativa            87.513         66.1095     -24.4575  66.1095      84.0872             0.994792
+7   client12  rtt_dl_ms    principal            87.513         87.4221    -0.103892  87.4221      84.0872                    1
+14  client12  rtt_dl_ms         vaga            87.513          87.513 -2.42956e-05   87.513      84.0872                    1
+17  client12  rtt_ul_ms  informativa           77.7769         55.8455     -28.1979  55.8455      63.3943             0.994792
+8   client12  rtt_ul_ms    principal           77.7769         77.7158   -0.0785829  77.7158      63.3943             0.994792
+16  client12  rtt_ul_ms         vaga           77.7769         77.7769 -2.20522e-05  77.7769      63.3943             0.994792
+13  client12    ul_mbps  informativa         0.0692446       0.0257094     -62.8716  249.735      90.9216             0.515625
+6   client12    ul_mbps    principal         0.0692446       0.0692798    0.0507802  92.6919      90.9216             0.973958
+12  client12    ul_mbps         vaga         0.0692446       0.0692446  3.23639e-05  92.7389      90.9216             0.973958
+1   client13    dl_mbps  informativa          0.516276        0.561747      8.80756  546.019      593.527             0.994845
+0   client13    dl_mbps    principal          0.516276        0.516283   0.00138803  594.104      593.527             0.994845
+0   client13    dl_mbps         vaga          0.516276        0.516276   3.5046e-07  594.113      593.527             0.994845
+9   client13       loss  informativa         0.0531933       0.0343846     -35.3592  34.3846      53.7629             0.293814
+4   client13       loss    principal         0.0531933       0.0531953   0.00373317  53.1953      53.7629             0.798969
+8   client13       loss         vaga         0.0531933       0.0531943   0.00186659  53.1943      53.7629             0.798969
+5   client13  rtt_dl_ms  informativa           11.7102         31.9332      172.695  31.9332      11.8349           0.00515464
+2   client13  rtt_dl_ms    principal           11.7102         11.7105   0.00235942  11.7105      11.8349             0.989691
+4   client13  rtt_dl_ms         vaga           11.7102         11.7102 -7.21592e-08  11.7102      11.8349             0.989691
+7   client13  rtt_ul_ms  informativa           12.7899          26.363      106.124   26.363      13.4422            0.0206186
+3   client13  rtt_ul_ms    principal           12.7899         12.7899  0.000563873  12.7899      13.4422             0.969072
+6   client13  rtt_ul_ms         vaga           12.7899         12.7899 -1.93815e-08  12.7899      13.4422             0.969072
+3   client13    ul_mbps  informativa          0.882046        0.763196     -13.4744   340.71      294.683             0.268041
+1   client13    ul_mbps    principal          0.882046         0.88206   0.00156427  294.798      294.683             0.984536
+2   client13    ul_mbps         vaga          0.882046        0.882046  1.00805e-07  294.802      294.683             0.984536
+
+=== SENSIBILIDADE n_t (perda, prior uniforme) ===
+    cliente    n_t  zeros_treino  n_treino         E_p        dp_p  E_frac_pred  dp_frac_pred  media_frac_teste  dp_frac_teste  cobertura_IC95
+0  client13    100             1       450   0.0528865    0.001055    0.0528865     0.0224053         0.0535052      0.0126443        0.989691
+1  client13   1000             1       450   0.0531953 0.000334549    0.0531953    0.00710474         0.0537629      0.0123954        0.798969
+2  client13  10000             1       450   0.0531964 0.000105795    0.0531964    0.00224674         0.0537412      0.0123993        0.154639
+3  client12    100           445       448 0.000424088 9.72708e-05  0.000424088    0.00206118                 0              0               1
+4  client12   1000           323       448   0.0007433 4.07174e-05    0.0007433   0.000862789         0.0003125    0.000555512               1
+5  client12  10000           222       448 0.000762053 1.30373e-05  0.000762053   0.000276256       0.000344792    0.000520891        0.333333
+
+=== VERIFICAÇÕES ===
+  client13 dl_mbps    MC preditiva (dif rel média, dif rel var): 1.17e-04, 4.06e-03
+  client13 ul_mbps    MC preditiva (dif rel média, dif rel var): 1.51e-06, 6.94e-04
+  client13 rtt_dl_ms  grid posterior (dif média em dp, dif var rel): 0.00e+00, 4.44e-16
+  client13 rtt_dl_ms  MC preditiva (dif rel média, dif rel var): 1.08e-03, 5.56e-04
+  client13 rtt_ul_ms  grid posterior (dif média em dp, dif var rel): 1.28e-14, 2.22e-16
+  client13 rtt_ul_ms  MC preditiva (dif rel média, dif rel var): 3.05e-04, 6.30e-04
+  client13 loss       MC preditiva (dif rel média, dif rel var): 1.72e-05, 1.38e-03
+  client12 dl_mbps    MC preditiva (dif rel média, dif rel var): 1.36e-03, 9.97e-04
+  client12 ul_mbps    MC preditiva (dif rel média, dif rel var): 1.43e-04, 1.27e-03
+  client12 rtt_dl_ms  grid posterior (dif média em dp, dif var rel): 2.89e-15, 1.11e-16
+  client12 rtt_dl_ms  MC preditiva (dif rel média, dif rel var): 3.38e-04, 2.02e-03
+  client12 rtt_ul_ms  grid posterior (dif média em dp, dif var rel): 0.00e+00, 2.22e-16
+  client12 rtt_ul_ms  MC preditiva (dif rel média, dif rel var): 1.78e-03, 2.67e-03
+  client12 loss       MC preditiva (dif rel média, dif rel var): 2.60e-03, 2.92e-03
+client13 dl_mbps: testes abaixo de p0,5 (544.5) -> treino 2, teste 2
+client13 ul_mbps: testes abaixo de p0,5 (220.0) -> treino 2, teste 2

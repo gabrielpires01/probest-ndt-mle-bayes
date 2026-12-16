@@ -1,0 +1,33 @@
+A,B,variável,escolha,param,W,p_valor,decisão
+server01,server02,dl_mbps,k MLE conjunto (D12),2.7212142,0.049023317,0.82477157,não rejeita H0
+server01,server02,dl_mbps,k MLE só de A,2.9061958,0.052355804,0.81901356,não rejeita H0
+server01,server02,dl_mbps,k MLE só de B,2.5696286,0.046292467,0.82964504,não rejeita H0
+server01,server02,dl_mbps,k momentos (ȳ²/s²),5.4854928,0.09882245,0.75324734,não rejeita H0
+server01,server02,rtt_dl_ms,σ² comum sob H1 (D12),5.844115,0.78146467,0.37669357,não rejeita H0
+server01,server02,rtt_dl_ms,σ² total sob H0,5.8482294,0.78091488,0.37686148,não rejeita H0
+server01,server02,rtt_dl_ms,σ² só de A,5.19824,0.87856069,0.3485962,não rejeita H0
+server01,server02,rtt_dl_ms,σ² só de B,6.4472316,0.7083613,0.39998836,não rejeita H0
+server01,server02,ul_mbps,k MLE conjunto (D12),1.2114739,0.031598023,0.85891278,não rejeita H0
+server01,server02,ul_mbps,k MLE só de A,1.2891619,0.033624304,0.85450825,não rejeita H0
+server01,server02,ul_mbps,k MLE só de B,1.1476704,0.029933882,0.86264034,não rejeita H0
+server01,server02,ul_mbps,k momentos (ȳ²/s²),1.8644785,0.048629883,0.82546476,não rejeita H0
+server01,server02,rtt_ul_ms,σ² comum sob H1 (D12),17.319946,2.890749,0.089089501,não rejeita H0
+server01,server02,rtt_ul_ms,σ² total sob H0,17.365012,2.8832469,0.089505375,não rejeita H0
+server01,server02,rtt_ul_ms,σ² só de A,16.127836,3.1044225,0.078079917,não rejeita H0
+server01,server02,rtt_ul_ms,σ² só de B,18.4312,2.7164599,0.099318069,não rejeita H0
+client12,client13,dl_mbps,k MLE conjunto (D12),2.7301266,52.558849,4.1754719e-13,rejeita H0
+client12,client13,dl_mbps,k MLE só de A,1.4848165,28.584845,8.9681362e-08,rejeita H0
+client12,client13,dl_mbps,k MLE só de B,348.78168,6714.5472,0,rejeita H0
+client12,client13,dl_mbps,k momentos (ȳ²/s²),6.2592662,120.49984,4.9170642e-28,rejeita H0
+client12,client13,rtt_dl_ms,σ² comum sob H1 (D12),5381.5892,333.17112,1.959395e-74,rejeita H0
+client12,client13,rtt_dl_ms,σ² total sob H0,6777.999,264.53089,1.7657184e-59,rejeita H0
+client12,client13,rtt_dl_ms,σ² só de A,10764.672,166.56245,4.1687402e-38,rejeita H0
+client12,client13,rtt_dl_ms,σ² só de B,31.942034,56132.623,0,rejeita H0
+client12,client13,ul_mbps,k MLE conjunto (D12),2.6642692,1094.8196,4.4139523e-240,rejeita H0
+client12,client13,ul_mbps,k MLE só de A,6.7581028,2777.0854,0,rejeita H0
+client12,client13,ul_mbps,k MLE só de B,173.13475,71145.703,0,rejeita H0
+client12,client13,ul_mbps,k momentos (ȳ²/s²),3.4580587,1421.0089,5.7171175e-311,rejeita H0
+client12,client13,rtt_ul_ms,σ² comum sob H1 (D12),4723.8244,248.52479,5.4456771e-56,rejeita H0
+client12,client13,rtt_ul_ms,σ² total sob H0,5638.1449,208.2223,3.3551944e-47,rejeita H0
+client12,client13,rtt_ul_ms,σ² só de A,9452.1076,124.20378,7.6021405e-29,rejeita H0
+client12,client13,rtt_ul_ms,σ² só de B,24.909426,47130.25,0,rejeita H0

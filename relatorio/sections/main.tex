@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[brazilian]{babel}
+\usepackage{fontspec}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=above}
+
+\title{Estatística, Máxima Verossimilhança e Inferência Bayesiana\\ em Medições de Desempenho de Rede (M-Lab NDT)}
+\author{[TODO: nome completo] \\ COE241 / COS868 --- 2026.2 --- Profa.\ Rosa Maria Meri Leão}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{sections/intro}
+\input{sections/dataset}
+\input{sections/eda}
+\input{sections/modelagem}
+\input{sections/teste}
+\input{sections/conclusao}
+\input{sections/ia}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\input{sections/apendice}
+\end{document}
