@@ -59,7 +59,18 @@ def boxes(df):
     save(fig, "eda_box")
 
 
+RTT_DISTANTE_MS = 100  # separa o regime de ~225 ms do client12 do regime próximo (< 30 ms)
+
+
+def janela_mb(df, c="client12"):
+    """Janela TCP efetiva (MB) = mediana de throughput x RTT nos testes distantes do cliente.
+    Mbps * ms = 1e6 bit/s * 1e-3 s = 1e3 bit -> /1e3 = Mbit; /8 = MB."""
+    d = df[(df.client == c) & (df.rtt_dl_ms > RTT_DISTANTE_MS)].dropna(subset=["dl_mbps"])
+    return float(np.median(d.dl_mbps * d.rtt_dl_ms) / 1e3 / 8)
+
+
 def scatter(df):
+    w = janela_mb(df)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharex=True, sharey=True)
     rtt = np.geomspace(2, 400, 100)
     for ax, c in zip(axes, SELECTED):
@@ -68,9 +79,9 @@ def scatter(df):
             s = d[d.server.map(SERVER_GROUP) == g]
             ax.scatter(s.rtt_dl_ms, s.dl_mbps, s=12, color=col, alpha=0.6, linewidths=0,
                        label=f"{g} (n={len(s)})")
-        # janela de 2,4 MB: throughput[Mbps] = 2.4e6*8 bits / (RTT[ms]/1000) / 1e6
-        ax.plot(rtt, 2.4e6 * 8 / (rtt / 1000) / 1e6, ls="--", color=TEXT2, lw=1.2,
-                label="janela/RTT (janela = 2,4 MB)")
+        # throughput[Mbps] = janela[MB] * 8 / RTT[s]
+        ax.plot(rtt, w * 8 / (rtt / 1000), ls="--", color=TEXT2, lw=1.2,
+                label=f"janela/RTT (janela = {w:.1f} MB)".replace(".", ","))
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_ylim(5, 1500)
         ax.set_title(c)

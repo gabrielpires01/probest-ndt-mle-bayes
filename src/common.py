@@ -42,5 +42,5 @@ def style():
 def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG / f"{name}.png")
-    fig.savefig(FIG / f"{name}.pdf")
+    fig.savefig(FIG / f"{name}.pdf", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)

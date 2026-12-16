@@ -1,19 +1,22 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper,twocolumn]{article}
 \usepackage[brazilian]{babel}
 \usepackage{fontspec}
-\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[a4paper,margin=1.8cm,columnsep=0.7cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{caption}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
+\usepackage{icomma}
 \graphicspath{{figures/}}
 \captionsetup{font=small,labelfont=bf}
 \captionsetup[table]{position=above}
+\setlength{\emergencystretch}{3em}
+\input{numeros}  % números gerados por src/numeros.py (\val{chave})
 
 \title{Estatística, Máxima Verossimilhança e Inferência Bayesiana\\ em Medições de Desempenho de Rede (M-Lab NDT)}
-\author{[TODO: nome completo] \\ COE241 / COS868 --- 2026.2 --- Profa.\ Rosa Maria Meri Leão}
+\author{Gabriel Pires Moreira \\ COE241 / COS868, 2026.2, Profa.\ Rosa Maria Meri Leão}
 \date{\today}
 
 \begin{document}

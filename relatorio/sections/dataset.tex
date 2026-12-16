@@ -1,4 +1,37 @@
 \section{Descrição do Dataset}
 \label{sec:dataset}
 
-[TODO: aguardando aprovação do esboço]
+O dataset contém \val{n_testes} testes NDT coletados entre \val{data_ini} e \val{data_fim} (horário UTC), com \val{testes_dia_min} a \val{testes_dia_max} testes por dia.
+Cada linha registra a data e a hora do teste, o cliente, o servidor e cinco variáveis de desempenho, descritas na Tabela~\ref{tab:variaveis}.
+Os \val{n_clientes} clientes têm entre \val{testes_cliente_min} e \val{testes_cliente_max} testes cada, e todos testaram contra todos os \val{n_servidores} servidores (no mínimo \val{par_min} testes por par cliente--servidor), de modo que cliente e servidor são fatores cruzados.
+A distribuição entre servidores, porém, é desigual: o \texttt{server07} concentra \val{s07_n} testes (\val{s07_frac}), enquanto os demais têm entre \val{outros_serv_min} e \val{outros_serv_max} cada.
+
+\begin{table}[t]
+\centering
+\caption{Variáveis analisadas, coluna de origem, conversão de unidade e número de valores ausentes.}
+\label{tab:variaveis}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Variável & Coluna original & Conversão & Aus. \\
+\midrule
+Throughput dl & \texttt{download\_throughput\_bps} & bit/s $\to$ Mbps & \val{aus_dl} \\
+Throughput ul & \texttt{upload\_throughput\_bps}   & bit/s $\to$ Mbps & \val{aus_ul} \\
+RTT dl        & \texttt{rtt\_download\_sec}        & s $\to$ ms       & \val{aus_rttdl} \\
+RTT ul        & \texttt{rtt\_upload\_sec}          & s $\to$ ms       & \val{aus_rttul} \\
+Perda         & \texttt{packet\_loss\_percent}     & \% $\to$ fração  & \val{aus_loss} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O pré-processamento aplica três regras, todas executadas e registradas pelo código.
+Primeiro, valores negativos são sentinelas de ausência e viram dado faltante apenas na coluna afetada: o valor é $-1$ nas colunas de throughput, perda e RTT de upload, e $-0{,}001$ no RTT de download (isto é, $-1$~ms convertido para segundos).
+Ao todo, \val{linhas_ausente} linhas têm algum valor ausente: em \val{linhas_aus_dl_rtt_loss} delas faltam juntos o download, o RTT de download e a perda, o que indica que a perda é medida na fase de download do teste, e nas outras \val{linhas_aus_ul_rtt} faltam o upload e seu RTT.
+Segundo, a coluna de perda está em percentual (máximo de \val{perda_max_pct}) e é dividida por 100.
+Terceiro, os testes são ordenados cronologicamente, ordem usada na divisão entre treino e teste da Seção~\ref{sec:modelagem}.
+
+Dois aspectos dos dados afetam a modelagem.
+As \val{perda_zeros} medições de perda exatamente iguais a zero (\val{perda_zeros_frac}) são valores legítimos, não ausências, e excluem modelos contínuos positivos para essa variável.
+Além disso, a coleta não é uniforme no tempo: \val{n_inicio_tardio} clientes só começam a medir entre \val{inicio_tardio_min} e \val{inicio_tardio_max}, e o \texttt{client11} fica sem testes de \val{lacuna_client11_ini} a \val{lacuna_client11_fim}.
+O código confere o hash SHA-256, o tamanho (\val{raw_bytes} bytes) e a estrutura do CSV antes de qualquer cálculo, de modo que todos os resultados partem do mesmo arquivo.

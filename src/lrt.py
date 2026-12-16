@@ -29,6 +29,7 @@ from mle import gamma_mle  # noqa: E402
 
 ALPHA = 0.05
 CRIT = stats.chi2.ppf(1 - ALPHA, df=1)
+Z95 = stats.norm.ppf(0.975)  # note: Z95**2 == CRIT (W = z^2 com 1 g.l.)
 PAIRS = [("server", "server01", "server02"), ("client", "client12", "client13")]
 PAIR_COLOR = {"server01": "#00b894", "server02": "#6a4ce2",
               "client13": "#257de0", "client12": "#f47230"}
@@ -44,7 +45,10 @@ def lrt_gamma(a, b, k=None):
     # verificação pela log-verossimilhança completa (rate beta = k/média)
     l1 = (stats.gamma.logpdf(a, k, scale=YA / k).sum() + stats.gamma.logpdf(b, k, scale=YB / k).sum())
     l0 = stats.gamma.logpdf(y, k, scale=Y / k).sum()
-    return dict(nA=nA, nB=nB, mA=YA, mB=YB, m=Y, k=k, W=W, W_loglik=2 * (l1 - l0))
+    # IC 95% (Wald) para mu_A - mu_B: sob o modelo, Var(Ybar_g) = mu_g^2 / (n_g k)
+    se = np.sqrt(YA ** 2 / (nA * k) + YB ** 2 / (nB * k))
+    return dict(nA=nA, nB=nB, mA=YA, mB=YB, m=Y, k=k, W=W, W_loglik=2 * (l1 - l0),
+                dif=YA - YB, ic_lo=YA - YB - Z95 * se, ic_hi=YA - YB + Z95 * se)
 
 
 def lrt_normal(a, b, s2=None):
@@ -58,8 +62,12 @@ def lrt_normal(a, b, s2=None):
     l0 = stats.norm.logpdf(y, y.mean(), sd).sum()
     # menor diferença de médias que o teste rejeitaria (com estes n e sigma2)
     mdd = np.sqrt(CRIT * s2 * (1 / nA + 1 / nB))
+    # IC 95% para mu_A - mu_B com sigma2 conhecido: dif +- z * sqrt(sigma2 (1/nA + 1/nB))
+    se = np.sqrt(s2 * (1 / nA + 1 / nB))
+    dif = a.mean() - b.mean()
     return dict(nA=nA, nB=nB, mA=a.mean(), mB=b.mean(), m=y.mean(), sigma2=s2, W=W,
-                W_loglik=2 * (l1 - l0), dif_min_detectavel=mdd)
+                W_loglik=2 * (l1 - l0), dif_min_detectavel=mdd,
+                dif=dif, ic_lo=dif - Z95 * se, ic_hi=dif + Z95 * se)
 
 
 def decide(r):
@@ -83,8 +91,12 @@ def main():
             a, b = get(df, col, A, v), get(df, col, B, v)
             r = lrt_gamma(a, b) if model == "gamma" else lrt_normal(a, b)
             r = decide(r)
+            r["check_W"] = abs(r["W"] - r["W_loglik"]) / max(1.0, r["W"])  # antes de arredondar no CSV
             # robustez: Welch t (não supõe variâncias iguais nem o modelo paramétrico)
-            r["p_Welch"] = stats.ttest_ind(a, b, equal_var=False).pvalue
+            welch = stats.ttest_ind(a, b, equal_var=False)
+            r["p_Welch"] = welch.pvalue
+            ci = welch.confidence_interval(0.95)
+            r["ic_Welch_lo"], r["ic_Welch_hi"] = ci.low, ci.high
             rows.append({"A": A, "B": B, "variável": v, "modelo": model,
                          "principal": v in ("dl_mbps", "rtt_dl_ms"), **r})
             # sensibilidade à escolha do parâmetro "conhecido"

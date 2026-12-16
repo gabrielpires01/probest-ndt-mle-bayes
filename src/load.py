@@ -32,8 +32,27 @@ VARS = {
 LABELS = {k: v[2] for k, v in VARS.items()}
 
 
+RAW_SHA256 = "1e31b6d5dcc2c3fb83ed046907c2c9f587f7a4d6de00a6694ec0a887e1c0d353"
+RAW_SIZE = 843_775
+EXPECTED_COLS = ["timestamp", *RAW_NUM, "client", "server"]
+
+
+def verify_raw():
+    """Garante que o CSV é exatamente o arquivo da disciplina (tamanho e SHA-256)."""
+    import hashlib
+    data = RAW.read_bytes()
+    if len(data) != RAW_SIZE or hashlib.sha256(data).hexdigest() != RAW_SHA256:
+        raise ValueError(f"{RAW.name}: tamanho/hash inesperado; use o CSV original da disciplina")
+
+
 def load_raw() -> pd.DataFrame:
-    return pd.read_csv(RAW)
+    verify_raw()
+    df = pd.read_csv(RAW)
+    if list(df.columns) != EXPECTED_COLS or len(df) != 7087:
+        raise ValueError(f"estrutura inesperada: {list(df.columns)}, {len(df)} linhas")
+    if not all(pd.api.types.is_float_dtype(df[c]) for c in RAW_NUM):
+        raise ValueError("colunas numéricas não foram lidas como float")
+    return df
 
 
 def clean(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:

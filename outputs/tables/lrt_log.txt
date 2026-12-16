@@ -1,14 +1,14 @@
 chi2_1 crítico (alpha=0.05) = 3.8415
 
-          A         B   variável  modelo  principal   nA   nB      mA      mB       m       k         W  W_loglik  chi2_crit      p_valor         decisão     p_Welch  sigma2  dif_min_detectavel
-0  server01  server02    dl_mbps   gamma       True  536  574 642.229 637.072 639.562 2.72121 0.0490233 0.0490233    3.84146     0.824772  não rejeita H0    0.753229     NaN                 NaN
-1  server01  server02  rtt_dl_ms  normal       True  536  574 11.2942 11.4225 11.3606     NaN  0.781465  0.781465    3.84146     0.376694  não rejeita H0    0.375563 5.84411            0.284597
-2  server01  server02    ul_mbps   gamma      False  536  575 437.093 441.352 439.298 1.21147  0.031598  0.031598    3.84146     0.858913  não rejeita H0    0.825287     NaN                 NaN
-3  server01  server02  rtt_ul_ms  normal      False  536  575 12.6357 13.0605 12.8556     NaN   2.89075   2.89075    3.84146    0.0890895  não rejeita H0   0.0889104 17.3199            0.489736
-4  client12  client13    dl_mbps   gamma       True  640  644 464.766 593.933 529.551 2.73013   52.5588   52.5588    3.84146  4.17547e-13      rejeita H0 1.03211e-27     NaN                 NaN
-5  client12  client13  rtt_dl_ms  normal       True  640  644 86.4853 11.7478 49.0001     NaN   333.171   333.171    3.84146   1.9594e-74      rejeita H0 6.46668e-60 5381.59             8.02515
-6  client12  client13    ul_mbps   gamma      False  640  644 92.1712 294.765 193.783 2.66427   1094.82   1094.82    3.84146 4.41395e-240      rejeita H0           0     NaN                 NaN
-7  client12  client13  rtt_ul_ms  normal      False  640  644 73.4621 12.9864 43.1301     NaN   248.525   248.525    3.84146  5.44568e-56      rejeita H0 2.84775e-47 4723.82             7.51873
+          A         B   variável  modelo  principal   nA   nB      mA      mB       m       k         W  W_loglik       dif     ic_lo     ic_hi  chi2_crit      p_valor         decisão     check_W     p_Welch  ic_Welch_lo  ic_Welch_hi  sigma2  dif_min_detectavel
+0  server01  server02    dl_mbps   gamma       True  536  574 642.229 637.072 639.562 2.72121 0.0490233 0.0490233   5.15661  -40.4992   50.8124    3.84146     0.824772  não rejeita H0  3.6466e-13    0.753229     -27.0184      37.3316     NaN                 NaN
+1  server01  server02  rtt_dl_ms  normal       True  536  574 11.2942 11.4225 11.3606     NaN  0.781465  0.781465 -0.128362 -0.412959  0.156235    3.84146     0.376694  não rejeita H0 8.32667e-14    0.375563    -0.412483     0.155758 5.84411            0.284597
+2  server01  server02    ul_mbps   gamma      False  536  575 437.093 441.352 439.298 1.21147  0.031598  0.031598  -4.25913  -51.2104   42.6922    3.84146     0.858913  não rejeita H0 7.23095e-13    0.825287     -42.1067      33.5885     NaN                 NaN
+3  server01  server02  rtt_ul_ms  normal      False  536  575 12.6357 13.0605 12.8556     NaN   2.89075   2.89075 -0.424834  -0.91457 0.0649021    3.84146    0.0890895  não rejeita H0 8.31107e-14   0.0889104      -0.9144    0.0647324 17.3199            0.489736
+4  client12  client13    dl_mbps   gamma       True  640  644 464.766 593.933 529.551 2.73013   52.5588   52.5588  -129.167  -164.461  -93.8738    3.84146  4.17547e-13      rejeita H0 1.13695e-13 1.03211e-27     -151.345      -106.99     NaN                 NaN
+5  client12  client13  rtt_dl_ms  normal       True  640  644 86.4853 11.7478 49.0001     NaN   333.171   333.171   74.7375   66.7123   82.7626    3.84146   1.9594e-74      rejeita H0 1.19429e-15 6.46668e-60       66.666       82.809 5381.59             8.02515
+6  client12  client13    ul_mbps   gamma      False  640  644 92.1712 294.765 193.783 2.66427   1094.82   1094.82  -202.593  -217.211  -187.976    3.84146 4.41395e-240      rejeita H0 6.23044e-16           0     -205.279     -199.908     NaN                 NaN
+7  client12  client13  rtt_ul_ms  normal      False  640  644 73.4621 12.9864 43.1301     NaN   248.525   248.525   60.4758    52.957   67.9945    3.84146  5.44568e-56      rejeita H0 8.92021e-15 2.84775e-47      52.9135       68.038 4723.82             7.51873
 
 max |W - W_loglik| / max(1, W) = 7.230951948322684e-13
 

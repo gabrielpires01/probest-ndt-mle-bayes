@@ -20,8 +20,9 @@ cd relatorio && make    # compila o relatório (tectonic)
 | `src/fig_eda.py` | Histogramas, boxplots, scatter RTT x throughput |
 | `src/mle.py` | MLE (Gamma, Normal, Binomial) + diagnósticos (histograma+densidade, QQ) |
 | `src/bayes.py` | Normal-Normal, Beta-Binomial, Gamma-Gamma; preditiva vs teste; sensibilidade |
-| `src/lrt.py` | LRT Gamma (throughput) e Normal (RTT); sensibilidade a k e sigma^2 |
+| `src/lrt.py` | LRT Gamma (throughput) e Normal (RTT); IC 95% da diferença; sensibilidade a k e sigma^2 |
+| `src/numeros.py` | Calcula todo número citado no relatório e gera `relatorio/numeros.tex` (macros `\val{chave}`) |
 | `outputs/` | Tabelas (CSV) e figuras (PNG/PDF) geradas |
-| `relatorio/` | Fonte LaTeX do relatório |
+| `relatorio/` | Fonte LaTeX do relatório (2 colunas); nenhum número é digitado à mão |
 
 Versões fixadas em `requirements.txt` (Python 3.14).
