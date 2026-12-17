@@ -23,6 +23,12 @@ SERVER_GROUP = {
 }
 GROUP_COLOR = {"Próximos (01–03)": "#257de0", "Distantes (04–06)": "#f47230", "server07": "#00b894"}
 
+# Larguras de impressão (polegadas) no relatório em 2 colunas (A4, margens 1,8 cm)
+FULL_W = 6.85   # figure* (largura do texto)
+COL_W = 3.3     # figure (uma coluna)
+SHORT = {"dl_mbps": "Throughput dl (Mbps)", "ul_mbps": "Throughput ul (Mbps)", "rtt_dl_ms": "RTT dl (ms)",
+         "rtt_ul_ms": "RTT ul (ms)", "loss": "Perda (fração)"}
+
 TEXT = "#191919"
 TEXT2 = "#666666"
 GRID = "#e5e5e5"
@@ -31,11 +37,12 @@ GRID = "#e5e5e5"
 def style():
     plt.rcParams.update({
         "figure.dpi": 110, "savefig.dpi": 200, "savefig.bbox": "tight",
-        "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9,
+        "font.size": 7, "axes.titlesize": 7.5, "axes.labelsize": 7, "legend.fontsize": 6.5,
+        "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "lines.markersize": 3,
         "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2,
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
-        "legend.frameon": False, "lines.linewidth": 2,
+        "legend.frameon": False, "lines.linewidth": 1.3, "axes.linewidth": 0.6,
     })
 
 

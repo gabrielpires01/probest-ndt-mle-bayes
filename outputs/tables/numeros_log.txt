@@ -1,3 +1,17 @@
+ac1_c12_dl                      0,01
+ac1_c12_maxabs                  0,26
+ac1_c12_rttdl                   0,01
+ac1_c12_rttul                   \ensuremath{-}0,03
+ac1_c12_ul                      0,26
+ac1_c13_dl                      0,00
+ac1_c13_maxabs                  0,03
+ac1_c13_rttdl                   0,03
+ac1_c13_rttul                   0,01
+ac1_c13_ul                      \ensuremath{-}0,02
+ac1_s0102_dl_clientes_alto      \texttt{client05}, \texttt{client08}, \texttt{client11}
+ac1_s0102_dl_max                0,95
+ac1_s0102_dl_n_alto             6
+ac1_s0102_n_series              26
 aus_dl                          5
 aus_loss                        5
 aus_rttdl                       5
@@ -224,8 +238,10 @@ bay_c13_ul_vte                  413
 bay_dif_max                     0,3\%
 bay_erro_max_ok                 4,9\%
 bay_erro_min                    0,04\%
+bay_grid_max                    \ensuremath{1\times10^{-14}}
 bay_inf_dif_max                 1.356\%
 bay_inf_dif_min                 5\%
+bay_mc_max                      0,4\%
 bay_mc_n                        400.000
 bay_n_erro_lt5                  8
 bay_peso_max                    \ensuremath{3\times10^{-3}}
@@ -263,6 +279,7 @@ c12_loss_n_gt1                  3
 c12_loss_te                     0,035\%
 c12_loss_tr                     0,076\%
 c12_loss_zeros                  220
+c12_loss_zeros_frac             34\%
 c12_n                           640
 c12_n_dist                      225
 c12_perda_media_frac            0,000638
@@ -331,6 +348,7 @@ c13_rttul_media                 12,99
 c13_rttul_mediana               14,28
 c13_rttul_te_altos              80; 89
 c13_rttul_te_n_altos            2
+c13_rttul_tr_max                27
 c13_ul_assim                    \ensuremath{-}8,8
 c13_ul_dp                       16,58
 c13_ul_lentos_te                2
@@ -386,6 +404,7 @@ lacuna_client09_ini             01/08
 lacuna_client11_dias            8
 lacuna_client11_fim             14/08
 lacuna_client11_ini             07/08
+limiar_zero_frac                0,05\%
 linhas_aus_dl_rtt_loss          5
 linhas_aus_ul_rtt               2
 linhas_ausente                  7
@@ -577,6 +596,8 @@ mle_c13_ul_media                294,8
 mle_c13_ul_ratio                0,55
 mle_check_max                   \ensuremath{2\times10^{-13}}
 mle_melhor_ks                   0,11
+n_cli_dist_longe                11
+n_cli_perda_gt5                 3
 n_clientes                      13
 n_clientes_lacuna               9
 n_colunas                       8
@@ -620,6 +641,11 @@ nt_sugerido                     1.000
 outros_serv_max                 579
 outros_serv_min                 536
 par_min                         22
+par_s0102_dl_p                  0,924
+par_s0102_n                     13
+par_s0102_rttdl_p               0,592
+par_s0102_rttul_p               0,433
+par_s0102_ul_p                  0,557
 perda_max_pct                   22,39
 perda_zeros                     1.471
 perda_zeros_frac                20,8\%
@@ -631,6 +657,7 @@ perfil_client01_dl_sem3         890
 perfil_client01_dl_sem4         895
 perfil_client01_perda_cv        3,18
 perfil_client01_perda_media     0,0052
+perfil_client01_perda_pct       0,5\%
 perfil_client01_rtt_dist        119
 perfil_client01_rtt_med         11
 perfil_client01_rtt_p90         120
@@ -649,6 +676,7 @@ perfil_client02_dl_sem3         825
 perfil_client02_dl_sem4         819
 perfil_client02_perda_cv        2,41
 perfil_client02_perda_media     0,0078
+perfil_client02_perda_pct       0,8\%
 perfil_client02_rtt_dist        116
 perfil_client02_rtt_med         10
 perfil_client02_rtt_p90         119
@@ -667,6 +695,7 @@ perfil_client03_dl_sem3         796
 perfil_client03_dl_sem4         818
 perfil_client03_perda_cv        2,12
 perfil_client03_perda_media     0,0068
+perfil_client03_perda_pct       0,7\%
 perfil_client03_rtt_dist        117
 perfil_client03_rtt_med         10
 perfil_client03_rtt_p90         120
@@ -685,6 +714,7 @@ perfil_client04_dl_sem3         760
 perfil_client04_dl_sem4         835
 perfil_client04_perda_cv        2,51
 perfil_client04_perda_media     0,0052
+perfil_client04_perda_pct       0,5\%
 perfil_client04_rtt_dist        119
 perfil_client04_rtt_med         12
 perfil_client04_rtt_p90         122
@@ -703,6 +733,7 @@ perfil_client05_dl_sem3         106
 perfil_client05_dl_sem4         862
 perfil_client05_perda_cv        0,84
 perfil_client05_perda_media     0,0631
+perfil_client05_perda_pct       6,3\%
 perfil_client05_rtt_dist        116
 perfil_client05_rtt_med         10
 perfil_client05_rtt_p90         119
@@ -721,6 +752,7 @@ perfil_client06_dl_sem3         786
 perfil_client06_dl_sem4         833
 perfil_client06_perda_cv        1,22
 perfil_client06_perda_media     0,0083
+perfil_client06_perda_pct       0,8\%
 perfil_client06_rtt_dist        116
 perfil_client06_rtt_med         10
 perfil_client06_rtt_p90         119
@@ -739,6 +771,7 @@ perfil_client07_dl_sem3         839
 perfil_client07_dl_sem4         834
 perfil_client07_perda_cv        2,93
 perfil_client07_perda_media     0,0053
+perfil_client07_perda_pct       0,5\%
 perfil_client07_rtt_dist        122
 perfil_client07_rtt_med         13
 perfil_client07_rtt_p90         123
@@ -757,6 +790,7 @@ perfil_client08_dl_sem3         95
 perfil_client08_dl_sem4         834
 perfil_client08_perda_cv        1,20
 perfil_client08_perda_media     0,0506
+perfil_client08_perda_pct       5,1\%
 perfil_client08_rtt_dist        119
 perfil_client08_rtt_med         10
 perfil_client08_rtt_p90         120
@@ -775,6 +809,7 @@ perfil_client09_dl_sem3         905
 perfil_client09_dl_sem4         886
 perfil_client09_perda_cv        2,87
 perfil_client09_perda_media     0,0048
+perfil_client09_perda_pct       0,5\%
 perfil_client09_rtt_dist        117
 perfil_client09_rtt_med         10
 perfil_client09_rtt_p90         120
@@ -793,6 +828,7 @@ perfil_client10_dl_sem3         365
 perfil_client10_dl_sem4         85
 perfil_client10_perda_cv        1,94
 perfil_client10_perda_media     0,0148
+perfil_client10_perda_pct       1,5\%
 perfil_client10_rtt_dist        224
 perfil_client10_rtt_med         15
 perfil_client10_rtt_p90         231
@@ -811,6 +847,7 @@ perfil_client11_dl_sem3         718
 perfil_client11_dl_sem4         142
 perfil_client11_perda_cv        1,63
 perfil_client11_perda_media     0,0120
+perfil_client11_perda_pct       1,2\%
 perfil_client11_rtt_dist        12
 perfil_client11_rtt_med         13
 perfil_client11_rtt_p90         16
@@ -829,6 +866,7 @@ perfil_client12_dl_sem3         624
 perfil_client12_dl_sem4         641
 perfil_client12_perda_cv        6,75
 perfil_client12_perda_media     0,0006
+perfil_client12_perda_pct       0,1\%
 perfil_client12_rtt_dist        225
 perfil_client12_rtt_med         15
 perfil_client12_rtt_p90         230
@@ -847,6 +885,7 @@ perfil_client13_dl_sem3         596
 perfil_client13_dl_sem4         597
 perfil_client13_perda_cv        0,23
 perfil_client13_perda_media     0,0534
+perfil_client13_perda_pct       5,3\%
 perfil_client13_rtt_dist        10
 perfil_client13_rtt_med         12
 perfil_client13_rtt_p90         15
@@ -857,6 +896,17 @@ perfil_client13_ul_sem1         299
 perfil_client13_ul_sem2         300
 perfil_client13_ul_sem3         298
 perfil_client13_ul_sem4         299
+prior_a0_beta                   1
+prior_a0_gamma                  2
+prior_b0_beta                   1
+prior_media_gamma               50
+prior_mu0                       50
+prior_tau0                      100
+prior_vaga_t0sq                 \ensuremath{1\times10^{8}}
+rapidos_dl_max                  893
+rapidos_dl_min                  801
+rapidos_perda_max               0,8\%
+rapidos_perda_min               0,5\%
 raw_bytes                       843.775
 rtt_distante_ms                 100
 rtt_max_ms                      398
@@ -872,7 +922,13 @@ s0102_rtt_cli_max               14
 s0102_rtt_cli_min               8
 s07_dl_med                      709
 s07_frac                        53\%
+s07_frac_gt100                  16\%
+s07_frac_gt100_max              21\%
+s07_frac_gt100_min              14\%
 s07_n                           3.746
+s07_n_gt100                     581
+s07_n_gt100_c11                 0
+s07_n_gt100_c13                 1
 s07_rtt_med                     9
 s07_rtt_media                   29,6
 s07_rtt_p90                     117
@@ -918,5 +974,13 @@ testes_cliente_max              664
 testes_cliente_min              461
 testes_dia_max                  307
 testes_dia_min                  109
+var_c13_rttul_cob_all           97,4\%
+var_c13_rttul_cob_tr            96,9\%
+var_c13_rttul_s2_all            24,91
+var_c13_rttul_s2_tr             8,72
+var_c13_ul_k_all                173,1
+var_c13_ul_k_tr                 260,0
+var_dEpred_max                  0,003\%
+var_dcob_max                    0,5
 
-920 valores -> relatorio/numeros.tex
+984 valores -> relatorio/numeros.tex

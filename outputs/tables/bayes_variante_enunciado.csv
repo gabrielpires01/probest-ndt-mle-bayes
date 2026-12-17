@@ -1,0 +1,17 @@
+cliente,variável,fonte_param,param,E_pred,V_pred,var_teste,cobertura
+client13,dl_mbps,treino (D10),306.72375,594.10439,1153.3079,464.37198,0.99484536
+client13,dl_mbps,todos os dados (enunciado),348.78168,594.10486,1014.2367,464.37198,0.99484536
+client13,ul_mbps,treino (D10),260.02687,294.79759,334.9634,413.46467,0.98453608
+client13,ul_mbps,todos os dados (enunciado),173.13475,294.79654,503.07196,413.46467,0.98453608
+client13,rtt_dl_ms,treino (D10),32.471651,11.71051,32.54381,30.70268,0.98969072
+client13,rtt_dl_ms,todos os dados (enunciado),31.942034,11.710505,32.013016,30.70268,0.98969072
+client13,rtt_ul_ms,treino (D10),8.7216586,12.789923,8.74104,62.160967,0.96907216
+client13,rtt_ul_ms,todos os dados (enunciado),24.909426,12.790057,24.96478,62.160967,0.9742268
+client12,dl_mbps,treino (D10),1.4660657,461.33866,145718.21,80671.706,1
+client12,dl_mbps,todos os dados (enunciado),1.4848165,461.34655,143880.21,80671.706,1
+client12,ul_mbps,treino (D10),6.4194395,92.691869,1341.8536,692.17006,0.97395833
+client12,ul_mbps,todos os dados (enunciado),6.7581028,92.692613,1274.6087,692.17006,0.97395833
+client12,rtt_dl_ms,treino (D10),10884.451,87.422107,10908.688,10476.97,1
+client12,rtt_dl_ms,todos os dados (enunciado),10764.672,87.423105,10788.642,10476.97,1
+client12,rtt_ul_ms,treino (D10),9879.3688,77.715805,9901.3724,8310.3632,0.99479167
+client12,rtt_ul_ms,todos os dados (enunciado),9452.1076,77.718442,9473.1617,8310.3632,0.99479167

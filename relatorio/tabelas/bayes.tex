@@ -1,0 +1,25 @@
+% Gerado por src/tabelas_tex.py: NÃO EDITAR À MÃO.
+\begin{table*}[t]
+\centering
+\caption{Inferência Bayesiana com a prior principal: parâmetro fixo da verossimilhança (estimado no treino), posterior, média e variância da preditiva contra a média e a variância dos dados de teste, e fração dos testes dentro do intervalo preditivo de 95\%. Throughput em Mbps, RTT em ms, perda em pacotes perdidos por 1000.}
+\label{tab:bayes}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrrrrr@{}}
+\toprule
+ & Var. & Fixo (treino) & Posterior & $E$ pred. & Média teste & Var pred. & Var teste & Cobertura \\
+\midrule
+c13 & Tput dl & $k=306,7$ & $\beta\sim\mathrm{Gamma}(138.028;\,267.349)$ & 594,1 & 593,5 & 1.153 & 464 & 99,5\% \\
+c13 & Tput ul & $k=260,0$ & $\beta\sim\mathrm{Gamma}(117.014;\,132.660)$ & 294,8 & 294,7 & 335 & 413 & 98,5\% \\
+c13 & RTT dl & $\sigma^2=32,47$ & $\mu\sim N(11,71;\,0,0722)$ & 11,71 & 11,83 & 32,5 & 30,7 & 99,0\% \\
+c13 & RTT ul & $\sigma^2=8,722$ & $\mu\sim N(12,79;\,0,0194)$ & 12,79 & 13,44 & 8,74 & 62,2 & 96,9\% \\
+c13 & Perda & $n_t=1.000$ & $p\sim\mathrm{Beta}(23.938;\,426.064)$ & 53,20 & 53,76 & 50,5 & 154 & 79,9\% \\
+\midrule
+c12 & Tput dl & $k=1,466$ & $\beta\sim\mathrm{Gamma}(658,80;\,206.994)$ & 461,3 & 471,3 & 145.718 & 80.672 & 100,0\% \\
+c12 & Tput ul & $k=6,419$ & $\beta\sim\mathrm{Gamma}(2.877,9;\,41.540)$ & 92,69 & 90,92 & 1.342 & 692 & 97,4\% \\
+c12 & RTT dl & $\sigma^2=10.884$ & $\mu\sim N(87,42;\,24,2)$ & 87,42 & 84,09 & 10.909 & 10.477 & 100,0\% \\
+c12 & RTT ul & $\sigma^2=9.879$ & $\mu\sim N(77,72;\,22,0)$ & 77,72 & 63,39 & 9.901 & 8.310 & 99,5\% \\
+c12 & Perda & $n_t=1.000$ & $p\sim\mathrm{Beta}(333,00;\,447.669)$ & 0,7433 & 0,3125 & 0,744 & 0,309 & 100,0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}

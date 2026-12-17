@@ -16,7 +16,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import SERVER_GROUP, TAB  # noqa: E402
+from common import SELECTED, SERVER_GROUP, TAB  # noqa: E402
 from fig_eda import RTT_DISTANTE_MS, janela_mb  # noqa: E402
 from load import RAW, ROOT, VARS, load_clean, load_raw  # noqa: E402
 from mle import N_T, gamma_mle, loss_counts  # noqa: E402
@@ -130,6 +130,16 @@ def grupos(df):
     s7 = df[df.server == "server07"]
     put("s07_rtt_med", s7.rtt_dl_ms.median(), "f0"); put("s07_rtt_p90", s7.rtt_dl_ms.quantile(0.9), "f0")
     put("s07_rtt_media", s7.rtt_dl_ms.mean(), "f1"); put("s07_dl_med", s7.dl_mbps.median(), "f0")
+    # server07 mistura um destino próximo e um distante: fração de testes com RTT > 100 ms
+    put("s07_n_gt100", int((s7.rtt_dl_ms > RTT_DISTANTE_MS).sum()), "int")
+    put("s07_frac_gt100", (s7.rtt_dl_ms > RTT_DISTANTE_MS).mean(), "pct0")
+    fr = s7.groupby("client", observed=True).rtt_dl_ms.apply(lambda r: (r > RTT_DISTANTE_MS).mean())
+    farc = df[far].groupby("client", observed=True).rtt_dl_ms.median()
+    longe = farc[farc > RTT_DISTANTE_MS].index
+    put("n_cli_dist_longe", len(longe), "int")
+    put("s07_frac_gt100_min", fr[longe].min(), "pct0"); put("s07_frac_gt100_max", fr[longe].max(), "pct0")
+    put("s07_n_gt100_c13", int((s7[s7.client == "client13"].rtt_dl_ms > RTT_DISTANTE_MS).sum()), "int")
+    put("s07_n_gt100_c11", int((s7[s7.client == "client11"].rtt_dl_ms > RTT_DISTANTE_MS).sum()), "int")
     # RTT mediano no grupo distante, por cliente
     fm = df[far].groupby("client", observed=True).rtt_dl_ms.median()
     for c in ("client10", "client12"):
@@ -177,6 +187,12 @@ def perfil(df):
         rows.append(row)
     t = pd.DataFrame(rows).set_index("cliente")
     t.to_csv(TAB / "perfil_clientes.csv", float_format="%.6g")
+    rap = t.loc[["client01", "client02", "client03", "client04", "client06", "client07"]]
+    put("rapidos_dl_min", rap.dl_med.min(), "f0"); put("rapidos_dl_max", rap.dl_med.max(), "f0")
+    put("rapidos_perda_min", rap.perda_media.min(), "pct1"); put("rapidos_perda_max", rap.perda_media.max(), "pct1")
+    for c in t.index:
+        put(f"perfil_{c}_perda_pct", t.loc[c, "perda_media"], "pct1")
+    put("n_cli_perda_gt5", int((t.perda_media > 0.05).sum()), "int")
     for c in t.index:
         for col in t.columns:
             f = "f4" if col.startswith("perda_media") else ("f2" if col.endswith("cv") else "f0")
@@ -218,6 +234,7 @@ def selecao(df):
     put("c12_n_dist", len(far), "int"); put("c12_frac_dist", len(far) / c12.rtt_dl_ms.notna().sum(), "pct0")
     put("c12_loss_zeros", int((c12.loss == 0).sum()), "int")
     put("c12_loss_n", int(c12.loss.notna().sum()), "int")
+    put("c12_loss_zeros_frac", (c12.loss == 0).mean(), "pct0")
     big = np.sort(c12.loss[c12.loss > 0.01].to_numpy())
     put("c12_loss_n_gt1", len(big), "int")
     put("c12_loss_grandes", "; ".join(fmt(b, "pct1") for b in big), "str")
@@ -338,6 +355,7 @@ def bayes_facts(df):
     tr, te = split(df, "client13", "rtt_ul_ms")
     put("c13_rttul_te_altos", "; ".join(fmt(v, "f0") for v in np.sort(te.rtt_ul_ms[te.rtt_ul_ms > 50])), "str")
     put("c13_rttul_te_n_altos", int((te.rtt_ul_ms > 50).sum()), "int")
+    put("c13_rttul_tr_max", tr.rtt_ul_ms.max(), "f0")
     for v in ("dl_mbps", "ul_mbps"):
         tr, te = split(df, "client13", v)
         thr = df.loc[df.client == "client13", v].quantile(0.005)
@@ -359,7 +377,35 @@ def bayes_facts(df):
         put(f"{k}_zeros_tr", r.zeros_treino, "int")
     r = nt[(nt.cliente == "client13") & (nt.n_t == 1000)].iloc[0]
     put("c13_nt_efetivo", r.media_frac_teste * (1 - r.media_frac_teste) / r.dp_frac_teste ** 2, "int")
-    put("bay_mc_n", 400_000, "int")
+    from bayes import check_pred_mc  # noqa: E402
+    import inspect  # noqa: E402
+    put("bay_mc_n", inspect.signature(check_pred_mc).parameters["size"].default, "int")
+    ck = pd.read_csv(TAB / "bayes_verificacoes.csv")
+    grid = ck[ck["verificação"].str.startswith("grid")]
+    mc = ck[ck["verificação"].str.startswith("MC")]
+    put("bay_grid_max", grid[["erro_1", "erro_2"]].max().max(), "sci1")
+    put("bay_mc_max", mc[["erro_1", "erro_2"]].max().max(), "pct1")
+    # hiperparâmetros da prior principal (lidos do código de bayes.priors)
+    from bayes import priors  # noqa: E402
+    pn = priors("normal", 1, s2=1.0, others=[0.0])["principal"]
+    put("prior_mu0", pn["mu0"], "f0"); put("prior_tau0", np.sqrt(pn["t0sq"]), "f0")
+    pb = priors("binomial", 1, others=[0.0])["principal"]
+    put("prior_a0_beta", pb["a0"], "f0"); put("prior_b0_beta", pb["b0"], "f0")
+    pg = priors("gamma", 1, k=1.0, others=[1.0])["principal"]
+    put("prior_a0_gamma", pg["a0"], "f0"); put("prior_media_gamma", 1.0 * pg["b0"] / (pg["a0"] - 1), "f0")
+    pv = priors("normal", 1, s2=1.0, others=[0.0])["vaga"]
+    put("prior_vaga_t0sq", pv["t0sq"], "sci1")
+    # parâmetro fixo: treino (D10) x todos os dados (texto do enunciado)
+    vr = pd.read_csv(TAB / "bayes_variante_enunciado.csv")
+    a = vr[vr.fonte_param.str.startswith("treino")].reset_index(drop=True)
+    b = vr[vr.fonte_param.str.startswith("todos")].reset_index(drop=True)
+    put("var_dEpred_max", (abs(b.E_pred / a.E_pred - 1)).max(), "pct3")
+    put("var_dcob_max", (abs(b.cobertura - a.cobertura)).max() * 100, "f1")
+    i = (a.cliente == "client13") & (a["variável"] == "rtt_ul_ms")
+    put("var_c13_rttul_s2_tr", a.param[i].iloc[0], "f2"); put("var_c13_rttul_s2_all", b.param[i].iloc[0], "f2")
+    put("var_c13_rttul_cob_tr", a.cobertura[i].iloc[0], "pct1"); put("var_c13_rttul_cob_all", b.cobertura[i].iloc[0], "pct1")
+    i = (a.cliente == "client13") & (a["variável"] == "ul_mbps")
+    put("var_c13_ul_k_tr", a.param[i].iloc[0], "f1"); put("var_c13_ul_k_all", b.param[i].iloc[0], "f1")
 
 
 def lrt_facts():
@@ -403,6 +449,36 @@ def lrt_facts():
         put(f"lrt_k_{TAG[c]}_dl", t[(t.cliente == c) & (t["variável"] == "dl_mbps")].k.iloc[0], "f2")
 
 
+def independencia(df):
+    """Checagens da suposição IID: autocorrelação de defasagem 1 e teste pareado por cliente."""
+    from scipy import stats  # noqa: E402
+
+    def r1(x):
+        x = pd.Series(x).dropna().to_numpy()
+        return np.corrcoef(x[:-1], x[1:])[0, 1]
+
+    cont = ["dl_mbps", "ul_mbps", "rtt_dl_ms", "rtt_ul_ms"]
+    for c in SELECTED:
+        d = df[df.client == c]  # já ordenado por timestamp em load_clean
+        acs = {v: r1(d[v]) for v in cont}
+        put(f"ac1_{TAG[c]}_maxabs", max(abs(a) for a in acs.values()), "f2")
+        for v, a in acs.items():
+            put(f"ac1_{TAG[c]}_{VTAG[v]}", a, "f2")
+    # séries cliente-servidor nos servidores 01 e 02 (throughput de download)
+    d = df[df.server.isin(["server01", "server02"])]
+    ser = [(c, s_, r1(g.dl_mbps)) for (c, s_), g in d.groupby(["client", "server"], observed=True)]
+    alto = [x for x in ser if x[2] > 0.5]
+    put("ac1_s0102_n_series", len(ser), "int")
+    put("ac1_s0102_dl_n_alto", len(alto), "int")
+    put("ac1_s0102_dl_max", max(x[2] for x in ser), "f2")
+    put("ac1_s0102_dl_clientes_alto", ", ".join(sorted({f"\\texttt{{{x[0]}}}" for x in alto})), "str")
+    # teste t pareado: média por cliente em cada servidor (cliente como bloco)
+    for v in cont:
+        m = d.groupby(["client", "server"], observed=True)[v].mean().unstack()
+        put(f"par_s0102_{VTAG[v]}_p", stats.ttest_rel(m.server01, m.server02).pvalue, "f3")
+    put("par_s0102_n", len(m), "int")
+
+
 def export():
     OUT_JSON.write_text(json.dumps({k: v for k, (v, _) in F.items()}, indent=1, ensure_ascii=False))
     lines = ["% Gerado por src/numeros.py: NÃO EDITAR À MÃO.",
@@ -421,8 +497,9 @@ def export():
 def main():
     raw, df = load_raw(), load_clean()
     dataset(raw, df); grupos(df); perfil(df); selecao(df)
-    mle_facts(df); bayes_facts(df); lrt_facts()
+    mle_facts(df); bayes_facts(df); lrt_facts(); independencia(df)
     put("nt_sugerido", N_T, "int")
+    put("limiar_zero_frac", 0.5 / N_T, "pct2")  # round(n_t * f) = 0  <=>  f < 0,5/n_t
     export()
 
 

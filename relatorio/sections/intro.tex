@@ -6,15 +6,15 @@ A plataforma Measurement Lab (M-Lab) coleta essas grandezas em larga escala com 
 Este trabalho analisa um subconjunto dessas medições: \val{n_testes} testes realizados por \val{n_clientes} clientes contra \val{n_servidores} servidores em agosto de 2025.
 
 Medições reais de rede raramente se comportam como as distribuições de livro-texto.
-O RTT depende da distância física até o servidor, o throughput pode ser limitado tanto pelo plano contratado quanto pelo próprio protocolo TCP, e a perda varia de um teste para outro.
+O RTT depende da distância física até o servidor, o throughput pode ser limitado tanto pelo plano contratado quanto pelo próprio protocolo TCP (\emph{Transmission Control Protocol}), e a perda varia de um teste para outro.
 Os pares conjugados sugeridos no enunciado (Normal--Normal, Beta--Binomial e Gamma--Gamma) tornam a inferência Bayesiana analítica, mas supõem observações independentes e identicamente distribuídas (IID) vindas de uma única população.
 O objetivo do trabalho é aplicar esses modelos e medir, com os próprios dados, até onde essa simplificação se sustenta.
 
 A análise segue quatro etapas.
 Primeiro, estatísticas descritivas e gráficos exploratórios por cliente e por servidor revelam a estrutura dos dados e orientam a escolha de dois clientes contrastantes.
-Em seguida, ajustamos por Máxima Verossimilhança (MLE) um modelo Gamma para o throughput, Normal para o RTT e Binomial para a perda, e avaliamos o ajuste com histogramas e QQ plots.
+Em seguida, ajustamos por Máxima Verossimilhança (MLE, do inglês \emph{maximum likelihood estimation}) um modelo Gamma para o throughput, Normal para o RTT e Binomial para a perda, e avaliamos o ajuste com histogramas e QQ plots (gráficos quantil-quantil, que comparam os quantis observados com os do modelo).
 A mesma família de modelos sustenta a inferência Bayesiana, que prevê os 30\% finais de cada série a partir dos 70\% iniciais e é comparada às estimativas de MLE.
-Por fim, na Parte~2, testes de razão de verossimilhança (LRT) comparam dois servidores e dois clientes.
+Por fim, na Parte~2, testes de razão de verossimilhança (LRT, do inglês \emph{likelihood ratio test}) comparam dois servidores e dois clientes.
 
 Três hipóteses iniciais guiam a leitura dos resultados.
 (H1)~O RTT de um teste é determinado principalmente pelo servidor, isto é, pela distância entre cliente e servidor, e não pelo cliente isoladamente.

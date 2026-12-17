@@ -1,4 +1,122 @@
 \section{Análise Exploratória}
 \label{sec:eda}
 
-[TODO: aguardando aprovação do esboço]
+Esta seção descreve os dados antes de qualquer modelo.
+Primeiro justificamos as estatísticas e os quantis calculados; em seguida, mostramos que o servidor de destino organiza o RTT em regimes e que alguns clientes mudam de patamar ao longo do mês.
+Essas duas observações orientam a escolha dos dois clientes analisados nas Seções~\ref{sec:modelagem} e~\ref{sec:teste} e dos modelos candidatos para cada variável.
+
+\subsection{Estatísticas e escolha dos quantis}
+\label{sec:eda-stats}
+
+Para cada uma das cinco variáveis calculamos, por cliente e por servidor, o número de observações, a média, a mediana, a variância e o desvio padrão amostrais (divisor $n-1$), o coeficiente de variação (CV, desvio padrão dividido pela média) e quatro quantis, denotados p$XX$ (o quantil de $XX$\%: p05 é o valor abaixo do qual ficam 5\% dos testes).
+As dez tabelas completas estão no Apêndice~\ref{sec:apendice}; o texto usa resumos delas.
+A variância com divisor $n-1$ é a estatística descritiva usual; o estimador de máxima verossimilhança, com divisor $n$, aparece só na Seção~\ref{sec:modelagem}.
+
+Os quantis foram escolhidos pela cauda em que o desempenho é ruim.
+No throughput, o problema é a vazão baixa, por isso reportamos p01, p05 e p10, além da mediana; no RTT e na perda, o problema são os valores altos, por isso reportamos p90, p95 e p99.
+A mediana acompanha a média em todas as tabelas porque as distribuições são misturas: no RTT de download de todos os testes, a mediana é \val{rtt_med_geral}~ms e a média é \val{rtt_media_geral}~ms.
+O p99 resume a experiência do pior 1\% dos testes, que é o que um usuário percebe como ``a conexão travou''.
+
+\subsection{O servidor de destino define o regime de RTT}
+\label{sec:eda-servidores}
+
+Os servidores formam dois grupos homogêneos e um terceiro misto (Tabela~\ref{tab:servidores}).
+Os servidores 01--03 têm RTT mediano de \val{gprox_rtt_min}~ms e throughput mediano entre \val{gprox_dl_min} e \val{gprox_dl_max}~Mbps; os servidores 04--06 têm RTT mediano entre \val{gdist_rtt_min} e \val{gdist_rtt_max}~ms e throughput entre \val{gdist_dl_min} e \val{gdist_dl_max}~Mbps.
+O RTT de download é nitidamente multimodal: \val{rtt_n_lt30} testes ficam abaixo de 30~ms, \val{rtt_n_105_135} entre 105 e 135~ms, \val{rtt_n_205_260} entre 205 e 260~ms e apenas \val{rtt_n_resto} fora dessas faixas.
+
+\input{tabelas/servidores}
+
+O \texttt{server07} não se comporta como um único destino.
+Seu RTT mediano é de \val{s07_rtt_med}~ms, mas \val{s07_n_gt100} dos seus \val{s07_n} testes (\val{s07_frac_gt100}) passam de \val{rtt_distante_ms}~ms.
+Para cada um dos \val{n_cli_dist_longe} clientes cujos servidores 04--06 são distantes, essa fração fica entre \val{s07_frac_gt100_min} e \val{s07_frac_gt100_max}; para o \texttt{client11} e o \texttt{client13}, que estão perto dos servidores 04--06, são \val{s07_n_gt100_c11} e \val{s07_n_gt100_c13} testes, respectivamente.
+Isso sugere que o rótulo \texttt{server07} reúne um destino próximo e um distante, embora o dataset não permita ver para onde cada teste foi roteado.
+
+O que define o RTT, portanto, é a distância entre o cliente e o destino real do teste, o que confirma a hipótese H1 com uma ressalva.
+Os servidores 04--06 estão a \val{gdist_rtt_min}--\val{gdist_rtt_max}~ms da maioria dos clientes, a \val{gdist_rtt_client12}~ms do \texttt{client10} e do \texttt{client12}, e a apenas \val{gdist_rtt_c13}--\val{gdist_rtt_c11}~ms do \texttt{client13} e do \texttt{client11}.
+Nos destinos distantes, o throughput cai na proporção inversa do RTT: o produto das medianas é de \val{bdp_client01_tput}~Mbps $\times$ \val{bdp_client01_rtt_s}~s $=$ \val{bdp_client01_mbit}~Mb no \texttt{client01} e de \val{bdp_client10_tput}~Mbps $\times$ \val{bdp_client10_rtt_s}~s $=$ \val{bdp_client10_mbit}~Mb no \texttt{client10}.
+Um produto constante é a assinatura de uma janela TCP fixa, de \val{bdp_client10_mb}--\val{bdp_client01_mb}~MB (megabytes; 1~MB $=$ 8~Mb, megabits), que limita a vazão a janela/RTT, como prevê a hipótese H2.
+
+\subsection{Perfis de cliente e mudanças de regime}
+\label{sec:eda-clientes}
+
+Os clientes se dividem em perfis claros (Tabela~\ref{tab:perfil}).
+Seis deles (01--04, 06 e 07) têm download mediano entre \val{rapidos_dl_min} e \val{rapidos_dl_max}~Mbps e perda média entre \val{rapidos_perda_min} e \val{rapidos_perda_max}.
+Os clientes 05 e 08 ficam em torno de 100~Mbps nas três primeiras semanas, e com perdas médias de \val{perfil_client05_perda_pct} e \val{perfil_client08_perda_pct}; o \texttt{client13} combina throughput alto e quase constante com perda de \val{perfil_client13_perda_pct}, e esses \val{n_cli_perda_gt5} são os únicos clientes acima de 5\%.
+
+\input{tabelas/perfil}
+
+Cinco clientes mudam de patamar durante o mês, e quatro deles justamente na última semana.
+O download mediano do \texttt{client05} passa de \val{perfil_client05_dl_sem3} para \val{perfil_client05_dl_sem4}~Mbps entre a terceira e a quarta semana, e o do \texttt{client08} de \val{perfil_client08_dl_sem3} para \val{perfil_client08_dl_sem4}~Mbps; o upload do \texttt{client09} cai de \val{perfil_client09_ul_sem3} para \val{perfil_client09_ul_sem4}~Mbps, e o download do \texttt{client11} de \val{perfil_client11_dl_sem3} para \val{perfil_client11_dl_sem4}~Mbps.
+O \texttt{client10} oscila ao longo de todo o mês, com medianas semanais de \val{perfil_client10_dl_sem1}, \val{perfil_client10_dl_sem2}, \val{perfil_client10_dl_sem3} e \val{perfil_client10_dl_sem4}~Mbps.
+Como a divisão entre treino e teste da Seção~\ref{sec:modelagem} é cronológica, a última semana cai no conjunto de teste; nesses clientes, a previsão erraria por causa de uma mudança de plano ou de rede, e não por defeito do modelo.
+
+\subsection{Os dois clientes escolhidos}
+\label{sec:eda-par}
+
+Escolhemos o \texttt{client13} e o \texttt{client12} por três critérios.
+Os dois são estáveis nas quatro semanas (Tabela~\ref{tab:perfil}), de modo que a comparação entre previsão e teste mede o modelo e não uma mudança de regime; entre os clientes estáveis, são os únicos fora do perfil dos seis clientes rápidos.
+Eles também diferem em todas as cinco variáveis (Tabela~\ref{tab:par}) e têm amostras grandes, de \val{c13_n} e \val{c12_n} testes.
+Por fim, representam os dois limites de throughput da hipótese H2: o \texttt{client13} é limitado pelo plano e o \texttt{client12}, pela distância.
+
+\input{tabelas/par}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{eda_hist}
+\caption{Histogramas das cinco variáveis do \texttt{client13} (azul, em cima) e do \texttt{client12} (laranja, embaixo); linha tracejada é a média e pontilhada, a mediana. Quando a cauda achataria o gráfico, o eixo mostra o intervalo p0,5--p99,5 e o rótulo indica quantos pontos ficaram de fora. O \texttt{client13} é concentrado com cauda à esquerda; o \texttt{client12} é bimodal no throughput de download e no RTT.}
+\label{fig:eda-hist}
+\end{figure*}
+
+O \texttt{client13} tem throughput travado pelo plano (Figura~\ref{fig:eda-hist}).
+Noventa por cento dos testes de download ficam entre \val{c13_dl_p05} e \val{c13_dl_p95}~Mbps (CV de \val{perfil_client13_dl_cv}) e os de upload entre \val{c13_ul_p05} e \val{c13_ul_p95}~Mbps, com assimetria de \val{c13_dl_assim} e \val{c13_ul_assim}: a cauda é à esquerda, o oposto do que um modelo Gamma supõe.
+O RTT aparece em degraus, com medianas de \val{perfil_client13_rtt_prox}, \val{perfil_client13_rtt_dist} e \val{perfil_client13_rtt_s07}~ms nos servidores 01--03, 04--06 e no \texttt{server07}, e \val{c13_rtt_frac_int} dos valores são milissegundos inteiros.
+A perda é alta e regular, com média de \val{perfil_client13_perda_pct} e apenas \val{c13_loss_zeros} teste sem perda.
+
+O \texttt{client12} é uma mistura de duas populações.
+Nos \val{c12_n_dist} testes com RTT entre \val{c12_rtt_dist_min} e \val{c12_rtt_dist_max}~ms, o download tem mediana de \val{c12_dl_dist_med}~Mbps; nos demais, com RTT entre \val{c12_rtt_prox_min} e \val{c12_rtt_prox_max}~ms, fica entre \val{c12_dl_prox_p05} e \val{c12_dl_prox_p95}~Mbps (p05--p95), e nenhum teste tem RTT no intervalo entre essas faixas.
+A média do RTT de download (\val{c12_rttdl_media}~ms) cai justamente nesse vazio, um valor que nenhum teste assume (Figura~\ref{fig:eda-box}).
+A perda é quase nula: \val{c12_loss_zeros} dos \val{c12_loss_n} testes (\val{c12_loss_zeros_frac}) não perdem pacotes, e só \val{c12_loss_n_gt1} passam de 1\% (\val{c12_loss_grandes}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{eda_box}
+\caption{Boxplots das cinco variáveis para \texttt{client13} (c13) e \texttt{client12} (c12). A caixa do \texttt{client12} no RTT se estende de poucos milissegundos a mais de 200~ms porque reúne os dois regimes; a do \texttt{client13} é estreita em todas as variáveis.}
+\label{fig:eda-box}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{eda_scatter_rtt_tput}
+\caption{RTT de download contra throughput de download, em escala log-log, com cor por grupo de servidor. A reta tracejada é throughput $=$ janela/RTT, com a janela de \val{janela_mb}~MB estimada pela mediana de throughput $\times$ RTT nos testes distantes do \texttt{client12}. O \texttt{client12} segue a reta nos testes distantes, entre os quais há testes do \texttt{server07} (Seção~\ref{sec:eda-servidores}); o \texttt{client13} fica num patamar horizontal, o teto do plano.}
+\label{fig:eda-scatter}
+\end{figure*}
+
+O gráfico de dispersão separa os dois mecanismos de limitação (Figura~\ref{fig:eda-scatter}).
+No \texttt{client12}, os logaritmos do throughput e do RTT têm correlação de \val{c12_corr_loglog}, e os testes distantes caem sobre a reta janela/RTT.
+No \texttt{client13}, o throughput fica no patamar do plano para qualquer RTT; só os \val{c13_rtt_gt50} testes com RTT alto (\val{c13_out1_rtt} e \val{c13_out2_rtt}~ms) caem para \val{c13_out1_dl} e \val{c13_out2_dl}~Mbps, na ordem de grandeza da reta (\val{c13_out1_reta} e \val{c13_out2_reta}~Mbps).
+O mesmo protocolo produz, assim, um throughput limitado pelo plano num cliente e pela distância no outro, o que confirma a hipótese H2.
+
+\subsection{Modelos candidatos}
+\label{sec:eda-modelos}
+
+Os modelos seguem o suporte de cada variável e os pares conjugados do enunciado (Tabela~\ref{tab:modelos}).
+O throughput é contínuo e positivo, o que pede uma Gamma; o RTT é tratado como Normal; e a perda, que tem zeros exatos, é modelada como o número de pacotes perdidos em $n_t$ pacotes, uma Binomial.
+Os gráficos já mostram onde cada modelo deve falhar, e a Seção~\ref{sec:modelagem} mede essas falhas.
+Mantemos os modelos do enunciado mesmo assim, porque a inferência Bayesiana conjugada depende deles; as alternativas da última coluna entram na discussão de limitações.
+
+\begin{table}[t]
+\centering
+\caption{Modelos candidatos, o que os gráficos indicam sobre eles e a alternativa que descreveria melhor os dados.}
+\label{tab:modelos}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\columnwidth}>{\raggedright\arraybackslash}p{0.24\columnwidth}>{\raggedright\arraybackslash}p{0.28\columnwidth}>{\raggedright\arraybackslash}p{0.24\columnwidth}@{}}
+\toprule
+Variável & Modelo & O que os gráficos indicam & Alternativa \\
+\midrule
+Throughput & Gamma$(k,\beta)$ & Truncado no teto do plano (c13) ou bimodal (c12) & Mistura de Gammas; teto explícito \\
+RTT & Normal$(\mu,\sigma^2)$ & Positivo, em degraus, multimodal por destino & Mistura de Normais por destino \\
+Perda & Binomial$(n_t,p)$ & Muitos zeros (c12); $p$ varia entre testes & Beta-Binomial por teste \\
+\bottomrule
+\end{tabular}
+\end{table}

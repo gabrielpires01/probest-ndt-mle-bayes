@@ -25,7 +25,7 @@ QUANTS = {
 }
 
 
-def describe(x: pd.Series, qs) -> pd.Series:
+def describe(x: pd.Series, qs, zeros=False) -> pd.Series:
     x = x.dropna()
     s = {
         "n": len(x), "média": x.mean(), "mediana": x.median(),
@@ -34,14 +34,15 @@ def describe(x: pd.Series, qs) -> pd.Series:
     }
     for q in qs:
         s[f"p{round(q * 100):02d}"] = x.quantile(q)
-    if "loss" in str(x.name):
+    if zeros:
         s["% zeros"] = 100 * (x == 0).mean()
     return pd.Series(s)
 
 
 def table(df, var, by):
-    t = df.groupby(by, observed=True)[var].apply(lambda s: describe(s, QUANTS[var])).unstack()
-    t.loc["TODOS"] = describe(df[var], QUANTS[var])
+    z = var == "loss"
+    t = df.groupby(by, observed=True)[var].apply(lambda s: describe(s, QUANTS[var], z)).unstack()
+    t.loc["TODOS"] = describe(df[var], QUANTS[var], z)
     t["n"] = t["n"].astype(int)
     return t
 

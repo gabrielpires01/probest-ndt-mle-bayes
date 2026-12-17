@@ -1,4 +1,106 @@
 \section{Teste de Hipótese (Parte 2)}
 \label{sec:teste}
 
-[TODO: aguardando aprovação do esboço]
+Esta seção responde à Parte~2 do enunciado: dois testes de razão de verossimilhança, um para o throughput (modelo Gamma) e outro para o RTT (modelo Normal), aplicados a dois pares de grupos.
+A Seção~\ref{sec:teste-pares} justifica os pares; as Seções~\ref{sec:lrt-gamma} e~\ref{sec:lrt-normal} derivam as estatísticas (itens 1 a 3); e a Seção~\ref{sec:lrt-resultados} apresenta os resultados (item 4).
+
+\subsection{Escolha dos pares}
+\label{sec:teste-pares}
+
+O par principal é \texttt{server01} $\times$ \texttt{server02}, porque a análise exploratória não responde de antemão se esses servidores são equivalentes.
+Os dois pertencem ao grupo próximo, com RTT mediano entre \val{s0102_rtt_cli_min} e \val{s0102_rtt_cli_max}~ms para cada um dos 13 clientes, e têm médias parecidas: \val{lrt_s01s02_dl_mA} contra \val{lrt_s01s02_dl_mB}~Mbps de download e \val{lrt_s01s02_rttdl_mA} contra \val{lrt_s01s02_rttdl_mB}~ms de RTT.
+Como todos os clientes testaram contra os dois servidores (Seção~\ref{sec:dataset}), a comparação não é contaminada por clientes diferentes.
+A pergunta ``os dois servidores são réplicas?'' tem, portanto, resposta incerta antes do teste.
+
+Como contraste, testamos também \texttt{client12} $\times$ \texttt{client13}, o par da Parte~1, cujas diferenças são evidentes em todas as variáveis.
+Esse par mostra o desfecho oposto e permite discutir o que o teste mede quando o modelo não descreve bem os dados.
+O enunciado pede o throughput e o RTT; usamos as variáveis de download como principais e reportamos as de upload como complemento.
+
+\subsection{LRT Gamma--Gamma para o throughput}
+\label{sec:lrt-gamma}
+
+Seja $Y_{gi}$ o throughput do teste $i$ do grupo $g\in\{A,B\}$, com $Y_{gi}\mid\beta_g\sim\mathrm{Gamma}(k,\beta_g)$, forma $k$ conhecida e taxa $\beta_g$ desconhecida.
+Testamos $H_0\colon\beta_A=\beta_B=\beta$ contra $H_1\colon\beta_A\neq\beta_B$, isto é, se os grupos têm a mesma média $k/\beta$.
+Pela Equação~\eqref{eq:ll-gamma}, a log-verossimilhança de um grupo com $n_g$ observações e taxa $\beta$ é $n_gk\log\beta-\beta n_g\bar Y_g+C_g$, em que $C_g=-n_g\log\Gamma(k)+(k-1)\sum_i\log Y_{gi}$ não depende de $\beta$.
+
+\paragraph{Item 1: verossimilhança sob $H_0$.}
+Com uma taxa comum, a log-verossimilhança conjunta é $\ell_0(\beta)=nk\log\beta-\beta n\bar Y+C$, com $n=n_A+n_B$, $\bar Y=(n_A\bar Y_A+n_B\bar Y_B)/n$ e $C=C_A+C_B$.
+A derivada se anula em $\hat\beta=k/\bar Y$, e
+\begin{equation}
+\ell_0(\hat\beta)=nk\log(k/\bar Y)-nk+C,\qquad L_0(\hat\beta)=e^{\ell_0(\hat\beta)} .
+\end{equation}
+
+\paragraph{Item 2: verossimilhança sob $H_1$.}
+Cada grupo tem sua taxa, com MLE $\hat\beta_g=k/\bar Y_g$, e a log-verossimilhança é a soma das duas:
+\begin{equation}
+\ell_1(\hat\beta_A,\hat\beta_B)=\textstyle\sum_{g}n_gk\log(k/\bar Y_g)-nk+C .
+\end{equation}
+
+\paragraph{Item 3: estatística.}
+Na diferença $\ell_1-\ell_0$, os termos $-nk$ e $C$ se cancelam; como $n=n_A+n_B$, o termo $nk\log k$ também se cancela, e sobra
+\begin{equation}
+-2\log\Lambda=2(\ell_1-\ell_0)=2k\Big[n_A\log\frac{\bar Y}{\bar Y_A}+n_B\log\frac{\bar Y}{\bar Y_B}\Big] .
+\label{eq:w-gamma}
+\end{equation}
+A estatística só depende das médias e cresce linearmente com $k$: quanto mais concentrada a distribuição, mais informativa é cada observação sobre a média.
+
+\subsection{LRT Normal--Normal para o RTT}
+\label{sec:lrt-normal}
+
+Agora $Y_{gi}\mid\mu_g\sim N(\mu_g,\sigma^2)$, com $\sigma^2$ conhecida, e testamos $H_0\colon\mu_A=\mu_B=\mu$ contra $H_1\colon\mu_A\neq\mu_B$.
+A log-verossimilhança de uma amostra com média $\mu$ é $-\frac{n}{2}\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum(y_i-\mu)^2$.
+
+\paragraph{Itens 1 e 2: verossimilhanças.}
+Sob $H_0$, o MLE é $\hat\mu=\bar Y$, e $\ell_0=-\frac{n}{2}\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_g\sum_i(Y_{gi}-\bar Y)^2$.
+Sob $H_1$, $\hat\mu_g=\bar Y_g$, e $\ell_1=-\frac{n}{2}\log(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum_g\sum_i(Y_{gi}-\bar Y_g)^2$.
+
+\paragraph{Item 3: estatística.}
+A diferença entre as duas somas de quadrados é a soma de quadrados entre grupos, a mesma decomposição da análise de variância: $\sum_i(Y_{gi}-\bar Y)^2=\sum_i(Y_{gi}-\bar Y_g)^2+n_g(\bar Y_g-\bar Y)^2$.
+Logo $W=-2\log\Lambda=\frac{1}{\sigma^2}\sum_g n_g(\bar Y_g-\bar Y)^2$.
+Como $\bar Y_A-\bar Y=n_B(\bar Y_A-\bar Y_B)/n$ e $\bar Y_B-\bar Y=-n_A(\bar Y_A-\bar Y_B)/n$, a soma vale $(\bar Y_A-\bar Y_B)^2(n_An_B^2+n_Bn_A^2)/n^2$, e
+\begin{equation}
+W=\frac{1}{\sigma^2}\,\frac{n_An_B}{n_A+n_B}\,(\bar Y_A-\bar Y_B)^2 .
+\label{eq:w-normal}
+\end{equation}
+É o quadrado da estatística $z$ da diferença de médias com variância conhecida, o que explica a distribuição $\chi^2_1$ sob $H_0$.
+
+\subsection{Resultados}
+\label{sec:lrt-resultados}
+
+Sob $H_0$, as duas estatísticas seguem aproximadamente uma distribuição qui-quadrado com 1 grau de liberdade, porque $H_1$ tem um parâmetro livre a mais.
+Com $\alpha=0{,}05$, rejeitamos $H_0$ se $W_{\mathrm{obs}}>\chi^2_{1;0,95}=\val{chi2_crit}$.
+O enunciado trata $k$ e $\sigma^2$ como conhecidos; nós os estimamos por MLE na amostra conjunta dos dois grupos, com a variância comum $\hat\sigma^2=[\sum_i(Y_{Ai}-\bar Y_A)^2+\sum_i(Y_{Bi}-\bar Y_B)^2]/n$.
+Calculamos $W$ pelas Equações~\eqref{eq:w-gamma} e~\eqref{eq:w-normal} e também por $2(\ell_1-\ell_0)$ com a log-verossimilhança completa do \texttt{scipy}; as duas formas coincidem até \val{lrt_check_max} (diferença relativa), o que valida as derivações.
+
+\input{tabelas/lrt}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{lrt_ecdf}
+\caption{Funções de distribuição acumulada empíricas (FDA) dos dois pares nas variáveis testadas. Em cima, as curvas de \texttt{server01} e \texttt{server02} quase se sobrepõem no throughput e no RTT de download. Embaixo, \texttt{client12} e \texttt{client13} diferem em posição e em forma: degraus no \texttt{client12}, subida quase vertical no \texttt{client13}.}
+\label{fig:lrt}
+\end{figure*}
+
+O \texttt{server01} e o \texttt{server02} são estatisticamente indistinguíveis (Tabela~\ref{tab:lrt}).
+No throughput de download, $W_{\mathrm{obs}}=\val{lrt_s01s02_dl_W}$ ($p=\val{lrt_s01s02_dl_p}$), e no RTT de download, $W_{\mathrm{obs}}=\val{lrt_s01s02_rttdl_W}$ ($p=\val{lrt_s01s02_rttdl_p}$), ambos bem abaixo de \val{chi2_crit}; os testes de upload levam à mesma conclusão.
+As curvas de distribuição dos dois servidores praticamente se sobrepõem (Figura~\ref{fig:lrt}).
+
+Não rejeitar $H_0$, aqui, não é falta de poder do teste.
+Com esses tamanhos de amostra e esse $\sigma^2$, o teste de RTT rejeitaria qualquer diferença de médias acima de $\sqrt{\chi^2_{1;0,95}\,\sigma^2(1/n_A+1/n_B)}=\val{lrt_s01s02_rttdl_mdd}$~ms, e a diferença observada é de \val{lrt_s01s02_rttdl_absdif}~ms.
+O intervalo de confiança (IC) de 95\% da diferença vai de \val{lrt_s01s02_rttdl_ic_lo} a \val{lrt_s01s02_rttdl_ic_hi}~ms e contém o zero; no throughput, vai de \val{lrt_s01s02_dl_ic_lo} a \val{lrt_s01s02_dl_ic_hi}~Mbps.
+Os dois servidores se comportam, portanto, como réplicas: a diferença estimada de RTT é de \val{lrt_s01s02_rttdl_absdif}~ms no download e \val{lrt_s01s02_rttul_absdif}~ms no upload.
+
+No par de contraste, $H_0$ é rejeitada com folga em todas as variáveis: $W_{\mathrm{obs}}=\val{lrt_c12c13_dl_W}$ no throughput e \val{lrt_c12c13_rttdl_W} no RTT de download.
+O \texttt{client13} tem, em média, \val{lrt_c12c13_dl_absdif}~Mbps a mais de download (IC de 95\% de \val{lrt_c12c13_dl_ic_lo} a \val{lrt_c12c13_dl_ic_hi}~Mbps para $\bar Y_A-\bar Y_B$) e \val{lrt_c12c13_rttdl_absdif}~ms a menos de RTT.
+O valor de $W$, porém, depende muito do $k$ escolhido, ainda que a decisão não dependa.
+
+\paragraph{Sensibilidade aos parâmetros ``conhecidos''.}
+O $k$ conjunto do par de contraste (\val{lrt_c12c13_dl_k}) junta duas populações com formas muito diferentes: \val{lrt_k_c12_dl} no \texttt{client12} e \val{lrt_k_c13_dl} no \texttt{client13}.
+Trocando o $k$ conjunto pelo de um só cliente ou pelo do método dos momentos, $W$ vai de \val{sen_c12c13_dl_Wmin} a \val{sen_c12c13_dl_Wmax}, e todas as escolhas rejeitam $H_0$.
+A hipótese de forma comum, que o teste toma como dada, é falsa para esse par: o teste responde se as médias diferem, e não se as distribuições são iguais.
+No par de servidores, nenhuma escolha muda a conclusão: com $k$ de um só servidor ou dos momentos ($k=\val{sen_s01s02_dl_kmom}$), $W$ fica entre \val{sen_s01s02_dl_Wmin} e \val{sen_s01s02_dl_Wmax}; com $\sigma^2$ comum, total ou de um só servidor, entre \val{sen_s01s02_rttdl_Wmin} e \val{sen_s01s02_rttdl_Wmax}; e o menor $p$-valor é \val{sen_s01s02_pmin_principal}.
+
+\paragraph{Checagem sem modelo paramétrico.}
+O teste $t$ de Welch, que compara médias sem supor Gamma, Normal ou variâncias iguais, chega à mesma decisão nos \val{lrt_n_welch_concorda} testes; no par de servidores, seus $p$-valores são \val{lrt_s01s02_dl_pwelch} no throughput e \val{lrt_s01s02_rttdl_pwelch} no RTT de download.
+Isso indica que as conclusões vêm das médias amostrais, que com pelo menos \val{lrt_s01s02_dl_nA} observações por grupo são aproximadamente normais pelo Teorema do Limite Central, e não da forma dos modelos, que a Seção~\ref{sec:mle} mostrou ser ruim.
+A suposição de independência, discutida na Seção~\ref{sec:limitacoes}, é a que mais pode afetar esses resultados.

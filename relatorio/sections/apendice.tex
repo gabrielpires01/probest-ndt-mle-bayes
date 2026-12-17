@@ -1,4 +1,15 @@
+\onecolumn
 \section{Tabelas Completas}
 \label{sec:apendice}
 
-[TODO: aguardando aprovação do esboço]
+As tabelas abaixo trazem as estatísticas descritivas de cada variável por cliente e por servidor, calculadas por \texttt{src/eda.py} e convertidas para \LaTeX{} por \texttt{src/tabelas\_tex.py}.
+A linha TODOS reúne todos os testes.
+Variância e desvio padrão usam o divisor $n-1$; na perda, os valores estão em pontos percentuais.
+
+\input{tabelas/ap_dl_mbps}
+\input{tabelas/ap_ul_mbps}
+\clearpage
+\input{tabelas/ap_rtt_dl_ms}
+\input{tabelas/ap_rtt_ul_ms}
+\clearpage
+\input{tabelas/ap_loss}

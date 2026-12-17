@@ -13,15 +13,16 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import COLOR, GROUP_COLOR, SELECTED, SERVER_GROUP, TEXT2, plt, save, style  # noqa: E402
+from common import COLOR, FULL_W, GROUP_COLOR, SELECTED, SERVER_GROUP, SHORT, TEXT2, plt, save, style  # noqa: E402
 from load import LABELS, VARS, load_clean  # noqa: E402
 
 
 def hist_panels(df):
-    for c in SELECTED:
+    """Uma figura com os dois clientes (linhas) x 5 variáveis (colunas); cada painel na escala da variável."""
+    fig, axes = plt.subplots(2, 5, figsize=(FULL_W, 3.3))
+    for i, c in enumerate(SELECTED):
         d = df[df.client == c]
-        fig, axes = plt.subplots(1, 5, figsize=(15, 2.8))
-        for ax, v in zip(axes, VARS):
+        for ax, v in zip(axes[i], VARS):
             x = d[v].dropna()
             # Zoom no miolo de 99% (p0,5-p99,5) quando a cauda esmaga o histograma;
             # o número de pontos fora do eixo é anotado (nada é escondido em silêncio).
@@ -31,31 +32,32 @@ def hist_panels(df):
                 lo, hi = x.min(), x.max()
             pad = 0.03 * (hi - lo)
             inside = x[(x >= lo) & (x <= hi)]
-            ax.hist(inside, bins=40, range=(lo - pad, hi + pad), color=COLOR[c],
-                    edgecolor="white", linewidth=0.4)
+            ax.hist(inside, bins=30, range=(lo - pad, hi + pad), color=COLOR[c],
+                    edgecolor="white", linewidth=0.3)
             ax.set_xlim(lo - pad, hi + pad)
-            ax.set_xlabel(LABELS[v] + (f"\n[zoom p0,5–p99,5; {len(x) - len(inside)} pts fora do eixo]"
-                                       if zoom else ""))
-            ax.axvline(x.mean(), color="#191919", lw=1.2, ls="--")
-            ax.axvline(x.median(), color="#191919", lw=1.2, ls=":")
-        axes[0].set_ylabel("Frequência")
-        fig.suptitle(f"{c}: histogramas (tracejado = média, pontilhado = mediana)", x=0.01, ha="left")
-        fig.tight_layout()
-        save(fig, f"eda_hist_{c}")
+            ax.set_xlabel(SHORT[v] + (f"\n[{len(x) - len(inside)} fora do eixo]" if zoom else ""))
+            ax.axvline(x.mean(), color="#191919", lw=0.9, ls="--")
+            ax.axvline(x.median(), color="#191919", lw=0.9, ls=":")
+            ax.tick_params(axis="x", labelrotation=0)
+            ax.locator_params(axis="x", nbins=3 if v == "loss" else 4)
+        axes[i, 0].set_ylabel(f"{c}\nfrequência")
+    fig.tight_layout(h_pad=0.6, w_pad=0.4)
+    save(fig, "eda_hist")
 
 
 def boxes(df):
-    fig, axes = plt.subplots(1, 5, figsize=(15, 3.2))
+    fig, axes = plt.subplots(1, 5, figsize=(FULL_W, 1.9))
     for ax, v in zip(axes, VARS):
         data = [df.loc[df.client == c, v].dropna() for c in SELECTED]
-        bp = ax.boxplot(data, tick_labels=SELECTED, widths=0.5, patch_artist=True,
-                        flierprops=dict(marker="o", markersize=3, alpha=0.4, markeredgewidth=0))
+        bp = ax.boxplot(data, tick_labels=[c.replace("client", "c") for c in SELECTED], widths=0.5,
+                        patch_artist=True, medianprops=dict(linewidth=1),
+                        flierprops=dict(marker="o", markersize=2, alpha=0.4, markeredgewidth=0))
         for patch, c, fl in zip(bp["boxes"], SELECTED, bp["fliers"]):
             patch.set_facecolor(COLOR[c]); patch.set_alpha(0.85); fl.set_markerfacecolor(COLOR[c])
         for m in bp["medians"]:
             m.set_color("#191919")
-        ax.set_title(LABELS[v])
-    fig.tight_layout()
+        ax.set_title(SHORT[v])
+    fig.tight_layout(w_pad=0.4)
     save(fig, "eda_box")
 
 
@@ -71,22 +73,22 @@ def janela_mb(df, c="client12"):
 
 def scatter(df):
     w = janela_mb(df)
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(FULL_W, 2.6), sharex=True, sharey=True)
     rtt = np.geomspace(2, 400, 100)
     for ax, c in zip(axes, SELECTED):
         d = df[df.client == c].dropna(subset=["rtt_dl_ms", "dl_mbps"])
         for g, col in GROUP_COLOR.items():
             s = d[d.server.map(SERVER_GROUP) == g]
-            ax.scatter(s.rtt_dl_ms, s.dl_mbps, s=12, color=col, alpha=0.6, linewidths=0,
+            ax.scatter(s.rtt_dl_ms, s.dl_mbps, s=5, color=col, alpha=0.6, linewidths=0,
                        label=f"{g} (n={len(s)})")
         # throughput[Mbps] = janela[MB] * 8 / RTT[s]
-        ax.plot(rtt, w * 8 / (rtt / 1000), ls="--", color=TEXT2, lw=1.2,
+        ax.plot(rtt, w * 8 / (rtt / 1000), ls="--", color=TEXT2, lw=0.9,
                 label=f"janela/RTT (janela = {w:.1f} MB)".replace(".", ","))
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_ylim(5, 1500)
         ax.set_title(c)
         ax.set_xlabel("RTT download (ms, escala log)")
-        ax.legend(loc="lower left", fontsize=8)
+        ax.legend(loc="lower left", markerscale=1.8, handletextpad=0.3)
     axes[0].set_ylabel("Throughput download (Mbps, escala log)")
     fig.tight_layout()
     save(fig, "eda_scatter_rtt_tput")

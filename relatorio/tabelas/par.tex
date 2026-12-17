@@ -1,0 +1,28 @@
+% Gerado por src/tabelas_tex.py: NÃO EDITAR À MÃO.
+\begin{table}[t]
+\centering
+\caption{Estatísticas dos dois clientes escolhidos (c13 = client13, c12 = client12; DP = desvio padrão; throughput em Mbps, RTT em ms, perda em \%). Os quantis olham a cauda ruim de cada variável: a inferior (p05, p01) no throughput e a superior (p95, p99) no RTT e na perda.}
+\label{tab:par}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Variável &  & Média & Mediana & DP & CV & p05 | p95 & p01 | p99 \\
+\midrule
+Tput dl & c13 & 594 & 596 & 22 & 0,04 & 588 & 582 \\
+ & c12 & 465 & 636 & 285 & 0,61 & 80 & 73 \\
+\midrule
+Tput ul & c13 & 295 & 299 & 17 & 0,06 & 272 & 241 \\
+ & c12 & 92 & 96 & 30 & 0,33 & 43 & 18 \\
+\midrule
+RTT dl & c13 & 11,7 & 11,9 & 5,7 & 0,48 & 15,0 & 20,2 \\
+ & c12 & 86,5 & 14,6 & 103,8 & 1,20 & 233,0 & 243,1 \\
+\midrule
+RTT ul & c13 & 13,0 & 14,3 & 5,0 & 0,38 & 15,6 & 23,7 \\
+ & c12 & 73,5 & 17,3 & 97,3 & 1,32 & 236,5 & 248,9 \\
+\midrule
+Perda & c13 & 5,336 & 5,548 & 1,212 & 0,23 & 6,936 & 7,430 \\
+ & c12 & 0,064 & 0,006 & 0,430 & 6,75 & 0,161 & 0,275 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -66,6 +66,25 @@
 4  client12   1000           323       448   0.0007433 4.07174e-05    0.0007433   0.000862789         0.0003125    0.000555512               1
 5  client12  10000           222       448 0.000762053 1.30373e-05  0.000762053   0.000276256       0.000344792    0.000520891        0.333333
 
+=== PARÂMETRO FIXO: TREINO vs TODOS OS DADOS ===
+     cliente   variável                 fonte_param   param  E_pred  V_pred  var_teste  cobertura
+0   client13    dl_mbps                treino (D10) 306.724 594.104 1153.31    464.372   0.994845
+1   client13    dl_mbps  todos os dados (enunciado) 348.782 594.105 1014.24    464.372   0.994845
+2   client13    ul_mbps                treino (D10) 260.027 294.798 334.963    413.465   0.984536
+3   client13    ul_mbps  todos os dados (enunciado) 173.135 294.797 503.072    413.465   0.984536
+4   client13  rtt_dl_ms                treino (D10) 32.4717 11.7105 32.5438    30.7027   0.989691
+5   client13  rtt_dl_ms  todos os dados (enunciado)  31.942 11.7105  32.013    30.7027   0.989691
+6   client13  rtt_ul_ms                treino (D10) 8.72166 12.7899 8.74104     62.161   0.969072
+7   client13  rtt_ul_ms  todos os dados (enunciado) 24.9094 12.7901 24.9648     62.161   0.974227
+8   client12    dl_mbps                treino (D10) 1.46607 461.339  145718    80671.7          1
+9   client12    dl_mbps  todos os dados (enunciado) 1.48482 461.347  143880    80671.7          1
+10  client12    ul_mbps                treino (D10) 6.41944 92.6919 1341.85     692.17   0.973958
+11  client12    ul_mbps  todos os dados (enunciado)  6.7581 92.6926 1274.61     692.17   0.973958
+12  client12  rtt_dl_ms                treino (D10) 10884.5 87.4221 10908.7      10477          1
+13  client12  rtt_dl_ms  todos os dados (enunciado) 10764.7 87.4231 10788.6      10477          1
+14  client12  rtt_ul_ms                treino (D10) 9879.37 77.7158 9901.37    8310.36   0.994792
+15  client12  rtt_ul_ms  todos os dados (enunciado) 9452.11 77.7184 9473.16    8310.36   0.994792
+
 === VERIFICAÇÕES ===
   client13 dl_mbps    MC preditiva (dif rel média, dif rel var): 1.17e-04, 4.06e-03
   client13 ul_mbps    MC preditiva (dif rel média, dif rel var): 1.51e-06, 6.94e-04

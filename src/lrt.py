@@ -23,7 +23,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import TAB, TEXT, TEXT2, plt, save, style  # noqa: E402
+from common import FULL_W, SHORT, TAB, TEXT, TEXT2, plt, save, style  # noqa: E402
 from load import LABELS, load_clean  # noqa: E402
 from mle import gamma_mle  # noqa: E402
 
@@ -134,22 +134,21 @@ def main():
 
 def figure(df):
     """Distribuições dos dois pares nas variáveis testadas (ECDF: compara posição e forma)."""
-    fig, axes = plt.subplots(2, 2, figsize=(11, 6.4))
+    fig, axes = plt.subplots(2, 2, figsize=(FULL_W, 3.6))
     for i, (col, A, B) in enumerate(PAIRS):
         for j, v in enumerate(["dl_mbps", "rtt_dl_ms"]):
             ax = axes[i, j]
             for g in (A, B):
                 x = np.sort(get(df, col, g, v))
-                ax.step(x, np.arange(1, len(x) + 1) / len(x), where="post", color=PAIR_COLOR[g],
-                        lw=2, label=f"{g} (n={len(x)}, média={x.mean():.1f})")
+                lab = f"{g} (n={len(x)}, média={x.mean():.1f})".replace(".", ",")
+                ax.step(x, np.arange(1, len(x) + 1) / len(x), where="post", color=PAIR_COLOR[g], lw=1.2, label=lab)
             if v == "rtt_dl_ms":
                 ax.set_xscale("log")
-            ax.set_xlabel(LABELS[v] + (" — escala log" if v == "rtt_dl_ms" else ""))
+            ax.set_xlabel(SHORT[v] + (", escala log" if v == "rtt_dl_ms" else ""))
             ax.set_ylabel("FDA empírica")
-            ax.legend(fontsize=8, loc=[["lower right", "upper left"], ["upper left", "lower right"]][i][j])
-            ax.set_title(f"{A} × {B}", fontsize=9, color=TEXT)
-    fig.suptitle("Pares do LRT: funções de distribuição empíricas", x=0.01, ha="left", color=TEXT2)
-    fig.tight_layout()
+            ax.legend(loc=[["upper left", "lower right"], ["upper left", "lower right"]][i][j], handlelength=1.2)
+            ax.set_title(f"{A} × {B}", color=TEXT)
+    fig.tight_layout(h_pad=0.6, w_pad=0.8)
     save(fig, "lrt_ecdf")
 
 

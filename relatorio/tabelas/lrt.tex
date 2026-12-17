@@ -1,0 +1,23 @@
+% Gerado por src/tabelas_tex.py: NÃO EDITAR À MÃO.
+\begin{table*}[t]
+\centering
+\caption{Testes de razão de verossimilhança com $\alpha=0{,}05$ (valor crítico $\chi^2_{1;0,95}=3,841$). $k$ e $\sigma^2$ são os MLE na amostra conjunta dos dois grupos. A última coluna traz a diferença de médias com o intervalo de confiança (IC) de 95\% do mesmo modelo. $^\dagger$Upload: complemento aos testes pedidos no enunciado.}
+\label{tab:lrt}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrlrrll@{}}
+\toprule
+Par & Var. & $n_A$ / $n_B$ & $\bar Y_A$ / $\bar Y_B$ & Fixo & $W_{\mathrm{obs}}$ & $p$-valor & $H_0$ & $\bar Y_A-\bar Y_B$ [IC 95\%] \\
+\midrule
+s01 $\times$ s02 & Tput dl & 536 / 574 & 642,2 / 637,1 & $k=2,721$ & 0,0490 & 0,825 & não rejeita & 5,16 [\ensuremath{-}40,5; 50,8] Mbps \\
+s01 $\times$ s02 & RTT dl & 536 / 574 & 11,29 / 11,42 & $\sigma^2=5,844$ & 0,781 & 0,377 & não rejeita & \ensuremath{-}0,128 [\ensuremath{-}0,413; 0,156] ms \\
+s01 $\times$ s02 & Tput ul$^\dagger$ & 536 / 575 & 437,1 / 441,4 & $k=1,211$ & 0,0316 & 0,859 & não rejeita & \ensuremath{-}4,26 [\ensuremath{-}51,2; 42,7] Mbps \\
+s01 $\times$ s02 & RTT ul$^\dagger$ & 536 / 575 & 12,64 / 13,06 & $\sigma^2=17,32$ & 2,89 & 0,089 & não rejeita & \ensuremath{-}0,425 [\ensuremath{-}0,915; 0,0649] ms \\
+\midrule
+c12 $\times$ c13 & Tput dl & 640 / 644 & 464,8 / 593,9 & $k=2,730$ & 52,6 & \ensuremath{4\times10^{-13}} & rejeita & \ensuremath{-}129 [\ensuremath{-}164; \ensuremath{-}93,9] Mbps \\
+c12 $\times$ c13 & RTT dl & 640 / 644 & 86,49 / 11,75 & $\sigma^2=5.382$ & 333 & \ensuremath{2\times10^{-74}} & rejeita & 74,7 [66,7; 82,8] ms \\
+c12 $\times$ c13 & Tput ul$^\dagger$ & 640 / 644 & 92,17 / 294,8 & $k=2,664$ & 1.095 & \ensuremath{4\times10^{-240}} & rejeita & \ensuremath{-}203 [\ensuremath{-}217; \ensuremath{-}188] Mbps \\
+c12 $\times$ c13 & RTT ul$^\dagger$ & 640 / 644 & 73,46 / 12,99 & $\sigma^2=4.724$ & 249 & \ensuremath{5\times10^{-56}} & rejeita & 60,5 [53,0; 68,0] ms \\
+\bottomrule
+\end{tabular}
+\end{table*}

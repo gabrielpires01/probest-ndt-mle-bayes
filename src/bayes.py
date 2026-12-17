@@ -31,7 +31,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import COLOR, SELECTED, TAB, TEXT, TEXT2, plt, save, style  # noqa: E402
+from common import COLOR, FULL_W, SELECTED, SHORT, TAB, TEXT, TEXT2, plt, save, style  # noqa: E402
 from load import LABELS, VARS, load_clean  # noqa: E402
 from mle import MODEL, N_T, gamma_mle, loss_counts, normal_mle  # noqa: E402
 
@@ -194,35 +194,61 @@ def nt_sensitivity(df):
 
 
 def pred_figure(figdata):
-    for c in SELECTED:
-        fig, axes = plt.subplots(1, 5, figsize=(15, 3.2))
-        for ax, v in zip(axes, VARS):
+    """Uma figura: clientes nas linhas, variáveis nas colunas; dados de teste x preditiva (prior principal)."""
+    fig, axes = plt.subplots(2, 5, figsize=(FULL_W, 3.4))
+    for i, c in enumerate(SELECTED):
+        for ax, v in zip(axes[i], VARS):
             target, post, model = figdata[(c, v)]
             if model == "binomial":
                 ks = np.arange(0, max(target.max(), post["pred"].ppf(0.999)) + 1)
                 emp = np.bincount(target, minlength=len(ks))[: len(ks)] / len(target)
-                ax.bar(ks, emp, width=1, color=COLOR[c], alpha=0.8, label="teste (obs.)")
-                ax.plot(ks, post["pred"].pmf(ks), color=TEXT, lw=1.5, label="preditiva Beta-Bin")
-                ax.set_xlabel(f"Perdas em {N_T} pacotes (teste)")
+                ax.bar(ks, emp, width=1, color=COLOR[c], alpha=0.8, label="teste")
+                ax.plot(ks, post["pred"].pmf(ks), color=TEXT, lw=1, label="preditiva")
+                ax.set_xlabel(f"Perdas em {N_T} pacotes")
             else:
                 lo, hi = np.quantile(target, [0.005, 0.995])
                 if (hi - lo) >= 0.5 * (target.max() - target.min()):
                     lo, hi = target.min(), target.max()
                 inside = target[(target >= lo) & (target <= hi)]
-                ax.hist(inside, bins=40, density=True, color=COLOR[c], alpha=0.8, edgecolor="white",
-                        linewidth=0.4, label="teste (obs.)")
+                ax.hist(inside, bins=30, density=True, color=COLOR[c], alpha=0.8, edgecolor="white",
+                        linewidth=0.3, label="teste")
                 g = np.linspace(lo, hi, 400)
                 mass = post["pred"].cdf(hi) - post["pred"].cdf(lo)
-                ax.plot(g, post["pred"].pdf(g) / max(mass, 1e-12), color=TEXT, lw=1.5, label="preditiva")
-                extra = "" if inside.size == target.size else f"\n[{target.size - inside.size} pts fora do eixo]"
-                ax.set_xlabel(LABELS[v] + " (teste)" + extra)
-            ax.axvline(post["E_pred"], color=TEXT2, ls="--", lw=1.2, label="E[novo | treino]")
-            ax.legend(fontsize=7, loc="best", framealpha=0.85, frameon=True, edgecolor="none")
-        axes[0].set_ylabel("Densidade / massa")
-        fig.suptitle(f"{c}: preditiva posterior (prior principal, treino = 70% inicial) vs dados de teste",
-                     x=0.01, ha="left")
-        fig.tight_layout()
-        save(fig, f"bayes_pred_{c}")
+                ax.plot(g, post["pred"].pdf(g) / max(mass, 1e-12), color=TEXT, lw=1, label="preditiva")
+                extra = "" if inside.size == target.size else f"\n[{target.size - inside.size} fora do eixo]"
+                ax.set_xlabel(SHORT[v] + extra)
+            ax.axvline(post["E_pred"], color=TEXT2, ls="--", lw=0.9, label="E[novo | treino]")
+            ax.locator_params(axis="x", nbins=3)
+        axes[i, 0].set_ylabel(f"{c}\ndensidade / massa")
+    axes[0, 0].legend(loc="upper left", handlelength=1.2, framealpha=0.85, frameon=True, edgecolor="none")
+    fig.tight_layout(h_pad=0.5, w_pad=0.3)
+    save(fig, "bayes_pred")
+
+
+def variante_enunciado(df):
+    """Checagem: parâmetro fixo (sigma2, k) estimado em TODOS os dados, como no texto do enunciado
+    (Seção 3.2), em vez de só no treino (D10). Prior principal."""
+    rows = []
+    for c in SELECTED:
+        for v in ("dl_mbps", "ul_mbps", "rtt_dl_ms", "rtt_ul_ms"):
+            model = MODEL[v]
+            tr, te = split(df, c, v)
+            ytr, yte = tr[v].to_numpy(), te[v].to_numpy()
+            yall = df.loc[df.client == c, v].dropna().to_numpy()
+            for fonte, base in (("treino (D10)", ytr), ("todos os dados (enunciado)", yall)):
+                if model == "normal":
+                    s2 = normal_mle(base)[1]
+                    post = post_normal(ytr, s2, **priors(model, len(ytr), s2=s2, others=[0])["principal"])
+                    par = s2
+                else:
+                    k = gamma_mle(base)[0]
+                    post = post_gamma(ytr, k, **priors(model, len(ytr), k=k, others=[1])["principal"])
+                    par = k
+                lo, hi = post["pred"].ppf([0.025, 0.975])
+                rows.append(dict(cliente=c, variável=v, fonte_param=fonte, param=par, E_pred=post["E_pred"],
+                                 V_pred=post["V_pred"], var_teste=yte.var(),
+                                 cobertura=np.mean((yte >= lo) & (yte <= hi))))
+    return pd.DataFrame(rows)
 
 
 def main():
@@ -231,6 +257,8 @@ def main():
     rng = np.random.default_rng(20261216)
     res, sens, checks, figdata = run(df, rng)
     nt = nt_sensitivity(df)
+    var = variante_enunciado(df)
+    var.to_csv(TAB / "bayes_variante_enunciado.csv", index=False, float_format="%.8g")
     pd.set_option("display.width", 260); pd.set_option("display.max_columns", 40)
     f = lambda z: f"{z:.6g}"  # noqa: E731
     res.to_csv(TAB / "bayes_principal.csv", index=False, float_format="%.8g")
@@ -250,6 +278,10 @@ def main():
                 "media_teste", "cobertura_IC95_pred"]].to_string(float_format=f))
     print("\n=== SENSIBILIDADE n_t (perda, prior uniforme) ===")
     print(nt.to_string(float_format=f))
+    print("\n=== PARÂMETRO FIXO: TREINO vs TODOS OS DADOS ===")
+    print(var.to_string(float_format=f))
+    pd.DataFrame(checks, columns=["cliente", "variável", "verificação", "erro_1", "erro_2"]).to_csv(
+        TAB / "bayes_verificacoes.csv", index=False, float_format="%.3e")
     print("\n=== VERIFICAÇÕES ===")
     for ch in checks:
         print(f"  {ch[0]} {ch[1]:10s} {ch[2]}: {ch[3]:.2e}, {ch[4]:.2e}")

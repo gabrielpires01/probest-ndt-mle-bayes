@@ -1,4 +1,14 @@
 \section{Uso de Ferramentas de IA e Código}
 \label{sec:ia}
 
-[TODO: aguardando aprovação do esboço]
+Usamos uma ferramenta de inteligência artificial (IA), o assistente de programação Claude Code com o modelo Claude Opus~5.5, da Anthropic, em quatro tarefas.
+Primeiro, para planejar: o assistente leu o enunciado e os dados e propôs um plano, com as decisões em aberto listadas para o autor.
+Segundo, para escrever o código Python de limpeza, análise exploratória, ajuste MLE, inferência Bayesiana, testes e figuras.
+Terceiro, para verificar os cálculos: cada resultado em forma fechada foi comparado a uma segunda implementação independente (\texttt{scipy}, grade numérica ou Monte Carlo), como descrito nas Seções~\ref{sec:modelagem} e~\ref{sec:teste}.
+Quarto, para redigir o relatório em \LaTeX, seção por seção.
+
+As decisões de análise foram do autor: o par de clientes, a divisão cronológica entre treino e teste, a estimação de $k$ e $\sigma^2$ na amostra conjunta do LRT e os pares do teste de hipótese.
+O autor revisou e aprovou cada seção antes da seguinte.
+Para evitar números digitados à mão, todo valor citado no texto e nas tabelas é gerado pelo código (\texttt{src/numeros.py} e \texttt{src/tabelas\_tex.py}) e inserido no \LaTeX\ automaticamente; o script \texttt{run\_all.sh} refaz todos os resultados a partir do arquivo de dados.
+
+O código, as figuras e o fonte deste relatório estão em \url{https://github.com/gabrielpires01/probest-ndt-mle-bayes}.

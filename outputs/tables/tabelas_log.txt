@@ -1,0 +1,1 @@
+tabelas: ['ap_dl_mbps.tex', 'ap_loss.tex', 'ap_rtt_dl_ms.tex', 'ap_rtt_ul_ms.tex', 'ap_ul_mbps.tex', 'bayes.tex', 'lrt.tex', 'mle.tex', 'mle_bayes.tex', 'nt.tex', 'par.tex', 'perfil.tex', 'servidores.tex']

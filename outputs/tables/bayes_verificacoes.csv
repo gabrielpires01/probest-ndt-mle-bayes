@@ -1,0 +1,15 @@
+cliente,variável,verificação,erro_1,erro_2
+client13,dl_mbps,"MC preditiva (dif rel média, dif rel var)",1.175e-04,4.055e-03
+client13,ul_mbps,"MC preditiva (dif rel média, dif rel var)",1.514e-06,6.937e-04
+client13,rtt_dl_ms,"grid posterior (dif média em dp, dif var rel)",0.000e+00,4.441e-16
+client13,rtt_dl_ms,"MC preditiva (dif rel média, dif rel var)",1.081e-03,5.562e-04
+client13,rtt_ul_ms,"grid posterior (dif média em dp, dif var rel)",1.276e-14,2.220e-16
+client13,rtt_ul_ms,"MC preditiva (dif rel média, dif rel var)",3.054e-04,6.297e-04
+client13,loss,"MC preditiva (dif rel média, dif rel var)",1.717e-05,1.376e-03
+client12,dl_mbps,"MC preditiva (dif rel média, dif rel var)",1.364e-03,9.966e-04
+client12,ul_mbps,"MC preditiva (dif rel média, dif rel var)",1.429e-04,1.270e-03
+client12,rtt_dl_ms,"grid posterior (dif média em dp, dif var rel)",2.887e-15,1.110e-16
+client12,rtt_dl_ms,"MC preditiva (dif rel média, dif rel var)",3.381e-04,2.021e-03
+client12,rtt_ul_ms,"grid posterior (dif média em dp, dif var rel)",0.000e+00,2.220e-16
+client12,rtt_ul_ms,"MC preditiva (dif rel média, dif rel var)",1.780e-03,2.668e-03
+client12,loss,"MC preditiva (dif rel média, dif rel var)",2.604e-03,2.917e-03

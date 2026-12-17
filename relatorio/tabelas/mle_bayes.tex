@@ -1,0 +1,25 @@
+% Gerado por src/tabelas_tex.py: NÃO EDITAR À MÃO.
+\begin{table*}[t]
+\centering
+\caption{MLE no treino contra a média da posterior com a prior principal, e diferença relativa $(E[\theta\mid r]-\hat\theta_{\mathrm{MLE}})/\hat\theta_{\mathrm{MLE}}$ com cada prior. O peso da prior é a fração da posterior que vem dela ($\tau_n^2/\tau_0^2$, $(a_0+b_0)/(a_n+b_n)$ ou $a_0/a_n$). A última coluna é a cobertura do intervalo preditivo de 95\% com a prior informativa.}
+\label{tab:mle-bayes}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+ & Parâmetro & $\hat\theta_{\mathrm{MLE}}$ & $E[\theta\mid r]$ & Peso da prior & Dif. principal & Dif. vaga & Dif. informativa & Cobertura inf. \\
+\midrule
+c13 & Tput dl ($\beta$) & 0,516276 & 0,516283 & \ensuremath{1,4\times10^{-5}} & 0,001\% & 0,000\% & 8,8\% & 99,5\% \\
+c13 & Tput ul ($\beta$) & 0,882046 & 0,882060 & \ensuremath{1,7\times10^{-5}} & 0,002\% & 0,000\% & \ensuremath{-}13,5\% & 26,8\% \\
+c13 & RTT dl ($\mu$) & 11,7102 & 11,7105 & \ensuremath{7,2\times10^{-6}} & 0,002\% & \ensuremath{-}0,000\% & 172,7\% & 0,5\% \\
+c13 & RTT ul ($\mu$) & 12,7899 & 12,7899 & \ensuremath{1,9\times10^{-6}} & 0,001\% & \ensuremath{-}0,000\% & 106,1\% & 2,1\% \\
+c13 & Perda ($p$) & 0,0531933 & 0,0531953 & \ensuremath{4,4\times10^{-6}} & 0,004\% & 0,002\% & \ensuremath{-}35,4\% & 29,4\% \\
+\midrule
+c12 & Tput dl ($\beta$) & 0,00317354 & 0,00318268 & \ensuremath{3,0\times10^{-3}} & 0,288\% & 0,000\% & \ensuremath{-}5,0\% & 100,0\% \\
+c12 & Tput ul ($\beta$) & 0,0692446 & 0,0692798 & \ensuremath{6,9\times10^{-4}} & 0,051\% & 0,000\% & \ensuremath{-}62,9\% & 51,6\% \\
+c12 & RTT dl ($\mu$) & 87,5130 & 87,4221 & \ensuremath{2,4\times10^{-3}} & \ensuremath{-}0,104\% & \ensuremath{-}0,000\% & \ensuremath{-}24,5\% & 99,5\% \\
+c12 & RTT ul ($\mu$) & 77,7769 & 77,7158 & \ensuremath{2,2\times10^{-3}} & \ensuremath{-}0,079\% & \ensuremath{-}0,000\% & \ensuremath{-}28,2\% & 99,5\% \\
+c12 & Perda ($p$) & 0,000741071 & 0,000743300 & \ensuremath{4,5\times10^{-6}} & 0,301\% & 0,150\% & 1.355,9\% & 0,0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}

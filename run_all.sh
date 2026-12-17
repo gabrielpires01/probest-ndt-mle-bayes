@@ -12,4 +12,5 @@ $PY src/mle.py       > outputs/tables/mle_log.txt    # passo 8: MLE
 $PY src/bayes.py     > outputs/tables/bayes_log.txt  # passos 9-10: Bayes
 $PY src/lrt.py       > outputs/tables/lrt_log.txt    # passo 11: LRT
 $PY src/numeros.py   > outputs/tables/numeros_log.txt # números citados no relatório -> relatorio/numeros.tex
+$PY src/tabelas_tex.py > outputs/tables/tabelas_log.txt # tabelas LaTeX do relatório
 echo "OK: tabelas em outputs/tables, figuras em outputs/figures"

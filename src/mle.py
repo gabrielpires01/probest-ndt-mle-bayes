@@ -21,7 +21,7 @@ import pandas as pd
 from scipy import special, stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import COLOR, SELECTED, TAB, TEXT, plt, save, style  # noqa: E402
+from common import COLOR, FULL_W, SELECTED, SHORT, TAB, TEXT, plt, save, style  # noqa: E402
 from load import LABELS, VARS, load_clean  # noqa: E402
 
 N_T = 1000
@@ -81,7 +81,7 @@ def fit(v, x):
 
 # ---------------------------------------------------------------- diagnósticos
 def diag_figure(df, c, fits):
-    fig, axes = plt.subplots(2, 5, figsize=(15, 5.6))
+    fig, axes = plt.subplots(2, 5, figsize=(FULL_W, 3.4))
     for j, v in enumerate(VARS):
         x = df.loc[df.client == c, v].dropna().to_numpy()
         f = fits[v]
@@ -90,38 +90,38 @@ def diag_figure(df, c, fits):
             xc = f["counts"]
             ks = np.arange(xc.min(), xc.max() + 1)
             emp = np.bincount(xc - xc.min()) / len(xc)
-            top.bar(ks, emp, width=1.0, color=COLOR[c], alpha=0.8, label="empírica")
-            top.plot(ks, f["dist"].pmf(ks), color=TEXT, lw=1.5, marker="o", ms=2, label="Binomial MLE")
-            top.set_xlabel(f"Perdas em n_t={N_T} pacotes")
+            top.bar(ks, emp, width=1.0, color=COLOR[c], alpha=0.8, label="dados")
+            top.plot(ks, f["dist"].pmf(ks), color=TEXT, lw=1, marker="o", ms=1.5, label="modelo")
+            top.set_xlabel(f"Perdas em $n_t$={N_T} pacotes")
             probs = (np.arange(1, len(xc) + 1) - 0.5) / len(xc)
             th = f["dist"].ppf(probs)
-            bot.scatter(th, np.sort(xc), s=6, color=COLOR[c], alpha=0.6, linewidths=0)
+            bot.scatter(th, np.sort(xc), s=3, color=COLOR[c], alpha=0.6, linewidths=0)
         else:
             lo, hi = np.quantile(x, [0.005, 0.995])
             if (hi - lo) >= 0.5 * (x.max() - x.min()):
                 lo, hi = x.min(), x.max()
             inside = x[(x >= lo) & (x <= hi)]
-            top.hist(inside, bins=40, density=True, color=COLOR[c], alpha=0.8, edgecolor="white",
-                     linewidth=0.4, label="empírica")
+            top.hist(inside, bins=30, density=True, color=COLOR[c], alpha=0.8, edgecolor="white",
+                     linewidth=0.3, label="dados")
             grid = np.linspace(lo, hi, 400)
             # densidade renormalizada à janela exibida, para comparar formas no mesmo eixo
             mass = f["dist"].cdf(hi) - f["dist"].cdf(lo)
-            top.plot(grid, f["dist"].pdf(grid) / max(mass, 1e-12), color=TEXT, lw=1.5,
-                     label=f"{f['modelo']} MLE")
-            top.set_xlabel(LABELS[v] + ("" if inside.size == x.size else f"\n[{x.size - inside.size} pts fora do eixo]"))
+            top.plot(grid, f["dist"].pdf(grid) / max(mass, 1e-12), color=TEXT, lw=1,
+                     label="modelo")
+            top.set_xlabel(SHORT[v] + ("" if inside.size == x.size else f"\n[{x.size - inside.size} fora do eixo]"))
             probs = (np.arange(1, len(x) + 1) - 0.5) / len(x)
             th = f["dist"].ppf(probs)
-            bot.scatter(th, np.sort(x), s=6, color=COLOR[c], alpha=0.6, linewidths=0)
+            bot.scatter(th, np.sort(x), s=3, color=COLOR[c], alpha=0.6, linewidths=0)
         lims = [min(bot.get_xlim()[0], bot.get_ylim()[0]), max(bot.get_xlim()[1], bot.get_ylim()[1])]
-        bot.plot(lims, lims, color=TEXT, lw=1, ls="--")
+        bot.plot(lims, lims, color=TEXT, lw=0.8, ls="--")
         bot.set_xlim(lims); bot.set_ylim(lims)
-        bot.set_xlabel("Quantis teóricos (MLE)")
+        bot.set_xlabel("Quantis do modelo")
+        top.locator_params(axis="x", nbins=3); bot.locator_params(axis="both", nbins=4)
         if j == 0:
             top.set_ylabel("Densidade / massa"); bot.set_ylabel("Quantis observados")
-        top.legend(fontsize=7, loc="upper left")
-        top.set_title(f"{f['modelo']}", fontsize=9)
-    fig.suptitle(f"{c}: ajuste MLE — histograma + modelo (cima) e QQ plot (baixo)", x=0.01, ha="left")
-    fig.tight_layout()
+            top.legend(loc="upper left", handlelength=1.2)
+        top.set_title(f["modelo"].replace("(n_t=1000)", ""))
+    fig.tight_layout(h_pad=0.5, w_pad=0.3)
     save(fig, f"mle_diag_{c}")
 
 

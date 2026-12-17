@@ -1,0 +1,25 @@
+% Gerado por src/tabelas_tex.py: NÃO EDITAR À MÃO.
+\begin{table}[t]
+\centering
+\caption{Estimativas MLE com todos os dados de cada cliente: Gamma no throughput, Normal no RTT e Binomial na perda. $\beta$ em Mbps$^{-1}$, $\mu$ em ms, $\sigma^2$ em ms$^2$; na perda, a média é em perdas por 1000 pacotes. $V_o/V_m$ é a variância observada dividida pela variância do modelo ajustado, e $D$ é a estatística de Kolmogorov--Smirnov (KS), a maior distância vertical entre a função de distribuição empírica e a do modelo.}
+\label{tab:mle}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllrrr@{}}
+\toprule
+ & Var. & \multicolumn{2}{l}{Estimativas MLE} & Média & $V_o/V_m$ & $D$ \\
+\midrule
+c13 & Tput dl & $\hat k=348,8$ & $\hat\beta=0,5872$ & 593,9 & 0,48 & 0,40 \\
+c13 & Tput ul & $\hat k=173,1$ & $\hat\beta=0,5874$ & 294,8 & 0,55 & 0,35 \\
+c13 & RTT dl & $\hat\mu=11,75$ & $\hat\sigma^2=31,94$ & 11,75 & 1,00 & 0,27 \\
+c13 & RTT ul & $\hat\mu=12,99$ & $\hat\sigma^2=24,91$ & 12,99 & 1,00 & 0,27 \\
+c13 & Perda & $\hat p=0,05336$ &  & 53,36 & 2,90 & -- \\
+\midrule
+c12 & Tput dl & $\hat k=1,485$ & $\hat\beta=0,003195$ & 464,8 & 0,56 & 0,34 \\
+c12 & Tput ul & $\hat k=6,758$ & $\hat\beta=0,07332$ & 92,17 & 0,74 & 0,11 \\
+c12 & RTT dl & $\hat\mu=86,49$ & $\hat\sigma^2=10.765$ & 86,49 & 1,00 & 0,39 \\
+c12 & RTT ul & $\hat\mu=73,46$ & $\hat\sigma^2=9.452$ & 73,46 & 1,00 & 0,41 \\
+c12 & Perda & $\hat p=0,0006125$ &  & 0,6125 & 30,47 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
