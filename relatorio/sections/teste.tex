@@ -9,7 +9,7 @@ A Seção~\ref{sec:teste-pares} justifica os pares; as Seções~\ref{sec:lrt-gam
 
 O par principal é \texttt{server01} $\times$ \texttt{server02}, porque a análise exploratória não responde de antemão se esses servidores são equivalentes.
 Os dois pertencem ao grupo próximo, com RTT mediano entre \val{s0102_rtt_cli_min} e \val{s0102_rtt_cli_max}~ms para cada um dos 13 clientes, e têm médias parecidas: \val{lrt_s01s02_dl_mA} contra \val{lrt_s01s02_dl_mB}~Mbps de download e \val{lrt_s01s02_rttdl_mA} contra \val{lrt_s01s02_rttdl_mB}~ms de RTT.
-Como todos os clientes testaram contra os dois servidores (Seção~\ref{sec:dataset}), a comparação não é contaminada por clientes diferentes.
+Todos os clientes testaram contra os dois servidores (Seção~\ref{sec:dataset}), de modo que a comparação envolve os mesmos clientes, embora a proporção de testes de cada um varie entre os servidores; o teste pareado da Seção~\ref{sec:limitacoes} elimina esse efeito.
 A pergunta ``os dois servidores são réplicas?'' tem, portanto, resposta incerta antes do teste.
 
 Como contraste, testamos também \texttt{client12} $\times$ \texttt{client13}, o par da Parte~1, cujas diferenças são evidentes em todas as variáveis.
@@ -67,7 +67,7 @@ W=\frac{1}{\sigma^2}\,\frac{n_An_B}{n_A+n_B}\,(\bar Y_A-\bar Y_B)^2 .
 \subsection{Resultados}
 \label{sec:lrt-resultados}
 
-Sob $H_0$, as duas estatísticas seguem aproximadamente uma distribuição qui-quadrado com 1 grau de liberdade, porque $H_1$ tem um parâmetro livre a mais.
+Sob $H_0$, as duas estatísticas seguem aproximadamente uma distribuição qui-quadrado com 1 grau de liberdade, pelo teorema de Wilks~\cite{wilks1938}, porque $H_1$ tem um parâmetro livre a mais; no modelo Normal com $\sigma^2$ conhecido, a distribuição é exata.
 Com $\alpha=0{,}05$, rejeitamos $H_0$ se $W_{\mathrm{obs}}>\chi^2_{1;0,95}=\val{chi2_crit}$.
 O enunciado trata $k$ e $\sigma^2$ como conhecidos; nós os estimamos por MLE na amostra conjunta dos dois grupos, com a variância comum $\hat\sigma^2=[\sum_i(Y_{Ai}-\bar Y_A)^2+\sum_i(Y_{Bi}-\bar Y_B)^2]/n$.
 Calculamos $W$ pelas Equações~\eqref{eq:w-gamma} e~\eqref{eq:w-normal} e também por $2(\ell_1-\ell_0)$ com a log-verossimilhança completa do \texttt{scipy}; as duas formas coincidem até \val{lrt_check_max} (diferença relativa), o que valida as derivações.
@@ -85,22 +85,30 @@ O \texttt{server01} e o \texttt{server02} são estatisticamente indistinguíveis
 No throughput de download, $W_{\mathrm{obs}}=\val{lrt_s01s02_dl_W}$ ($p=\val{lrt_s01s02_dl_p}$), e no RTT de download, $W_{\mathrm{obs}}=\val{lrt_s01s02_rttdl_W}$ ($p=\val{lrt_s01s02_rttdl_p}$), ambos bem abaixo de \val{chi2_crit}; os testes de upload levam à mesma conclusão.
 As curvas de distribuição dos dois servidores praticamente se sobrepõem (Figura~\ref{fig:lrt}).
 
-Não rejeitar $H_0$, aqui, não é falta de poder do teste.
-Com esses tamanhos de amostra e esse $\sigma^2$, o teste de RTT rejeitaria qualquer diferença de médias acima de $\sqrt{\chi^2_{1;0,95}\,\sigma^2(1/n_A+1/n_B)}=\val{lrt_s01s02_rttdl_mdd}$~ms, e a diferença observada é de \val{lrt_s01s02_rttdl_absdif}~ms.
-O intervalo de confiança (IC) de 95\% da diferença vai de \val{lrt_s01s02_rttdl_ic_lo} a \val{lrt_s01s02_rttdl_ic_hi}~ms e contém o zero; no throughput, vai de \val{lrt_s01s02_dl_ic_lo} a \val{lrt_s01s02_dl_ic_hi}~Mbps.
-Os dois servidores se comportam, portanto, como réplicas: a diferença estimada de RTT é de \val{lrt_s01s02_rttdl_absdif}~ms no download e \val{lrt_s01s02_rttul_absdif}~ms no upload.
+Não rejeitar $H_0$, porém, não prova que os servidores sejam iguais: diz apenas que a diferença observada é compatível com zero.
+Para afirmar equivalência, usamos o procedimento TOST (\emph{two one-sided tests}, dois testes unilaterais)~\cite{schuirmann1987}, com margens fixadas antes de ver o resultado: \val{eq_margem_rtt}~ms no RTT, próximo da resolução de milissegundos inteiros do RTT, e \val{eq_margem_tput} da média conjunta no throughput (\val{lrt_s01s02_dl_margem}~Mbps no download).
+Com $\alpha=0{,}05$, os grupos são declarados equivalentes se o IC de 90\% da diferença de médias couber inteiro dentro da margem.
+No RTT de download, esse IC vai de \val{lrt_s01s02_rttdl_ic90_lo} a \val{lrt_s01s02_rttdl_ic90_hi}~ms, e a equivalência fica demonstrada; no upload, vai de \val{lrt_s01s02_rttul_ic90_lo} a \val{lrt_s01s02_rttul_ic90_hi}~ms, com a mesma conclusão.
+No throughput de download, vai de \val{lrt_s01s02_dl_ic90_lo} a \val{lrt_s01s02_dl_ic90_hi}~Mbps e ultrapassa a margem de $\pm\val{lrt_s01s02_dl_margem}$~Mbps, de modo que a equivalência não fica demonstrada.
+
+A diferença entre as duas variáveis é de poder.
+Com esses tamanhos de amostra, o teste de RTT detecta com 80\% de poder uma diferença verdadeira de \val{lrt_s01s02_rttdl_dif80}~ms, enquanto o de throughput só detecta uma de \val{lrt_s01s02_dl_dif80}~Mbps (\val{lrt_s01s02_dl_dif80_rel} da média), porque o throughput de cada servidor reúne clientes de 100 a 900~Mbps.
+O IC de 95\% da diferença de throughput, de \val{lrt_s01s02_dl_ic_lo} a \val{lrt_s01s02_dl_ic_hi}~Mbps, não exclui diferenças dessa ordem.
+Ele é mais largo que o do teste de Welch (\val{lrt_s01s02_dl_icw_lo} a \val{lrt_s01s02_dl_icw_hi}~Mbps), porque com $k=\val{lrt_s01s02_dl_k}$ o modelo Gamma supõe uma variância $\mu^2/k$ maior que a observada.
+Em resumo, os dois servidores são equivalentes em RTT e não têm diferença detectável de throughput, mas os dados não bastam para afirmar que o throughput seja o mesmo.
 
 No par de contraste, $H_0$ é rejeitada com folga em todas as variáveis: $W_{\mathrm{obs}}=\val{lrt_c12c13_dl_W}$ no throughput e \val{lrt_c12c13_rttdl_W} no RTT de download.
-O \texttt{client13} tem, em média, \val{lrt_c12c13_dl_absdif}~Mbps a mais de download (IC de 95\% de \val{lrt_c12c13_dl_ic_lo} a \val{lrt_c12c13_dl_ic_hi}~Mbps para $\bar Y_A-\bar Y_B$) e \val{lrt_c12c13_rttdl_absdif}~ms a menos de RTT.
+O \texttt{client12} tem, em média, \val{lrt_c12c13_dl_absdif}~Mbps a menos de download que o \texttt{client13} (IC de 95\% de \val{lrt_c12c13_dl_ic_lo} a \val{lrt_c12c13_dl_ic_hi}~Mbps para $\bar Y_A-\bar Y_B$, com $A=$ \texttt{client12}) e \val{lrt_c12c13_rttdl_absdif}~ms a mais de RTT.
 O valor de $W$, porém, depende muito do $k$ escolhido, ainda que a decisão não dependa.
 
 \paragraph{Sensibilidade aos parâmetros ``conhecidos''.}
 O $k$ conjunto do par de contraste (\val{lrt_c12c13_dl_k}) junta duas populações com formas muito diferentes: \val{lrt_k_c12_dl} no \texttt{client12} e \val{lrt_k_c13_dl} no \texttt{client13}.
 Trocando o $k$ conjunto pelo de um só cliente ou pelo do método dos momentos, $W$ vai de \val{sen_c12c13_dl_Wmin} a \val{sen_c12c13_dl_Wmax}, e todas as escolhas rejeitam $H_0$.
+Deixar $k$ livre, estimado por MLE sob $H_0$ e sob $H_1$ em vez de fixado, dá $W=\val{lrt_c12c13_dl_Wklivre}$ ($k=\val{lrt_c12c13_dl_kklivre}$ sob $H_1$) e não muda nenhuma das \val{lrt_n_klivre_concorda} decisões de throughput.
 A hipótese de forma comum, que o teste toma como dada, é falsa para esse par: o teste responde se as médias diferem, e não se as distribuições são iguais.
 No par de servidores, nenhuma escolha muda a conclusão: com $k$ de um só servidor ou dos momentos ($k=\val{sen_s01s02_dl_kmom}$), $W$ fica entre \val{sen_s01s02_dl_Wmin} e \val{sen_s01s02_dl_Wmax}; com $\sigma^2$ comum, total ou de um só servidor, entre \val{sen_s01s02_rttdl_Wmin} e \val{sen_s01s02_rttdl_Wmax}; e o menor $p$-valor é \val{sen_s01s02_pmin_principal}.
 
 \paragraph{Checagem sem modelo paramétrico.}
-O teste $t$ de Welch, que compara médias sem supor Gamma, Normal ou variâncias iguais, chega à mesma decisão nos \val{lrt_n_welch_concorda} testes; no par de servidores, seus $p$-valores são \val{lrt_s01s02_dl_pwelch} no throughput e \val{lrt_s01s02_rttdl_pwelch} no RTT de download.
+O teste $t$ de Welch~\cite{welch1947}, que compara médias sem supor Gamma, Normal ou variâncias iguais, chega à mesma decisão nos \val{lrt_n_welch_concorda} testes; no par de servidores, seus $p$-valores são \val{lrt_s01s02_dl_pwelch} no throughput e \val{lrt_s01s02_rttdl_pwelch} no RTT de download.
 Isso indica que as conclusões vêm das médias amostrais, que com pelo menos \val{lrt_s01s02_dl_nA} observações por grupo são aproximadamente normais pelo Teorema do Limite Central, e não da forma dos modelos, que a Seção~\ref{sec:mle} mostrou ser ruim.
 A suposição de independência, discutida na Seção~\ref{sec:limitacoes}, é a que mais pode afetar esses resultados.

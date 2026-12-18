@@ -1,11 +1,12 @@
 \section{Uso de Ferramentas de IA e Código}
 \label{sec:ia}
 
-Usamos uma ferramenta de inteligência artificial (IA), o assistente de programação Claude Code com o modelo Claude Opus~5.5, da Anthropic, em quatro tarefas.
+Usamos uma ferramenta de inteligência artificial (IA), o assistente de programação Claude Code com o modelo Claude Opus~5.5, da Anthropic, em cinco tarefas.
 Primeiro, para planejar: o assistente leu o enunciado e os dados e propôs um plano, com as decisões em aberto listadas para o autor.
 Segundo, para escrever o código Python de limpeza, análise exploratória, ajuste MLE, inferência Bayesiana, testes e figuras.
 Terceiro, para verificar os cálculos: cada resultado em forma fechada foi comparado a uma segunda implementação independente (\texttt{scipy}, grade numérica ou Monte Carlo), como descrito nas Seções~\ref{sec:modelagem} e~\ref{sec:teste}.
 Quarto, para redigir o relatório em \LaTeX, seção por seção.
+Quinto, para revisar: o assistente fez uma revisão crítica do relatório completo, com os cálculos principais refeitos de forma independente, e as correções resultantes foram incorporadas ao texto e ao código.
 
 As decisões de análise foram do autor: o par de clientes, a divisão cronológica entre treino e teste, a estimação de $k$ e $\sigma^2$ na amostra conjunta do LRT e os pares do teste de hipótese.
 O autor revisou e aprovou cada seção antes da seguinte.

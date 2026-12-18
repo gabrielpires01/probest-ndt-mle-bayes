@@ -3,6 +3,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import ticker  # noqa: E402
 
 from load import ROOT  # noqa: E402
 
@@ -46,7 +47,26 @@ def style():
     })
 
 
+class _VirgulaFormatter(ticker.ScalarFormatter):
+    """ScalarFormatter com vírgula decimal (o relatório é em português; não há locale pt_BR no sistema)."""
+
+    def __call__(self, x, pos=None):
+        return super().__call__(x, pos).replace(".", ",")
+
+    def get_offset(self):
+        return super().get_offset().replace(".", ",")
+
+
+def _virgula(fig):
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            f = axis.get_major_formatter()
+            if type(f) is ticker.ScalarFormatter:  # eixos log e categóricos ficam como estão
+                axis.set_major_formatter(_VirgulaFormatter(useOffset=f.get_useOffset(), useMathText=f.get_useMathText()))
+
+
 def save(fig, name):
+    _virgula(fig)
     FIG.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG / f"{name}.png")
     fig.savefig(FIG / f"{name}.pdf", metadata={"CreationDate": None, "ModDate": None})

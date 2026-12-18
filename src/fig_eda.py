@@ -5,7 +5,8 @@
   * eda_box: boxplots lado a lado dos dois clientes, por variável.
   * eda_scatter_rtt_tput: RTT de download x throughput de download, log-log, cor =
     grupo de servidor. A reta tracejada é throughput = janela/RTT (janela fixa), a
-    relação esperada para TCP limitado pela janela.
+    relação esperada para TCP limitado pela janela; a janela é estimada com os
+    outros clientes distantes, não com o client12.
 """
 import sys
 from pathlib import Path
@@ -64,10 +65,20 @@ def boxes(df):
 RTT_DISTANTE_MS = 100  # separa o regime de ~225 ms do client12 do regime próximo (< 30 ms)
 
 
-def janela_mb(df, c="client12"):
-    """Janela TCP efetiva (MB) = mediana de throughput x RTT nos testes distantes do cliente.
+def testes_distantes(df):
+    """Testes nos servidores 04-06 dos clientes para os quais esses servidores são distantes
+    (RTT mediano > RTT_DISTANTE_MS): exclui client11 e client13, que estão perto deles."""
+    far = df[df.server.isin(["server04", "server05", "server06"])].dropna(subset=["dl_mbps", "rtt_dl_ms"])
+    med = far.groupby("client", observed=True).rtt_dl_ms.median()
+    return far[far.client.isin(med[med > RTT_DISTANTE_MS].index)]
+
+
+def janela_mb(df, excluir="client12"):
+    """Janela TCP efetiva (MB) = mediana de throughput x RTT nos testes distantes dos OUTROS clientes.
+    Excluir o client12 evita a circularidade: a reta da Figura 3 não usa os pontos que ela deve explicar.
     Mbps * ms = 1e6 bit/s * 1e-3 s = 1e3 bit -> /1e3 = Mbit; /8 = MB."""
-    d = df[(df.client == c) & (df.rtt_dl_ms > RTT_DISTANTE_MS)].dropna(subset=["dl_mbps"])
+    d = testes_distantes(df)
+    d = d[d.client != excluir]
     return float(np.median(d.dl_mbps * d.rtt_dl_ms) / 1e3 / 8)
 
 
@@ -83,7 +94,7 @@ def scatter(df):
                        label=f"{g} (n={len(s)})")
         # throughput[Mbps] = janela[MB] * 8 / RTT[s]
         ax.plot(rtt, w * 8 / (rtt / 1000), ls="--", color=TEXT2, lw=0.9,
-                label=f"janela/RTT (janela = {w:.1f} MB)".replace(".", ","))
+                label=f"janela/RTT (janela = {w:.2f} MB)".replace(".", ","))
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_ylim(5, 1500)
         ax.set_title(c)

@@ -17,11 +17,14 @@ Modelos e fórmulas (numeração do enunciado):
         Y_novo|y ~ BetaPrime(k, an) * bn                (23)
         E = k bn/(an-1); Var = k (k+an-1) bn^2 / ((an-1)^2 (an-2))          (24)(25)
 
-Priors (D11), três por modelo:
-  vaga        : quase sem informação
-  principal   : fracamente informativa (a usada no relatório)
-  informativa : centrada nos OUTROS 12 clientes, com peso igual ao do treino
-                (n0 = n_treino pseudo-observações) -> mostra a prior puxando a posterior.
+Priors (D11), quatro por modelo:
+  vaga      : quase sem informação
+  principal : fracamente informativa (a usada no relatório)
+  empirica  : Bayes empírico entre clientes: média E variância das médias dos OUTROS 12 clientes
+              (a variância da prior é a heterogeneidade entre clientes, por momentos)
+  forte     : centrada nos outros 12 clientes, mas com peso igual ao do treino
+              (n0 = n_treino pseudo-observações, como se fossem a mesma população)
+              -> mostra o efeito de uma prior errada com peso grande.
 """
 import sys
 from pathlib import Path
@@ -45,29 +48,43 @@ def split(df, c, v):
 
 
 # ------------------------------------------------------------------ priors
-def priors(model, n_tr, k=None, s2=None, others=None):
-    """others = vetor da variável nos outros 12 clientes (para a prior informativa)."""
+def priors(model, n_tr, k=None, s2=None, others=None, cmeans=None):
+    """others = vetor da variável nos outros 12 clientes (prior forte);
+    cmeans = média da variável em cada um dos outros 12 clientes (prior empírica; omitida se None)."""
     if model == "normal":
-        return {
+        P = {
             "vaga": dict(mu0=0.0, t0sq=1e8),
             "principal": dict(mu0=50.0, t0sq=100.0 ** 2),
-            "informativa": dict(mu0=float(np.mean(others)), t0sq=s2 / n_tr),
+            "forte": dict(mu0=float(np.mean(others)), t0sq=s2 / n_tr),
         }
+        if cmeans is not None:
+            P["empirica"] = dict(mu0=float(np.mean(cmeans)), t0sq=float(np.var(cmeans, ddof=1)))
+        return P
     if model == "binomial":
         m = float(np.mean(others))  # perda média (fração) dos outros clientes
         w = n_tr * N_T               # força = n_tot do treino
-        return {
+        P = {
             "vaga": dict(a0=0.5, b0=0.5),        # Jeffreys
             "principal": dict(a0=1.0, b0=1.0),   # uniforme
-            "informativa": dict(a0=m * w, b0=(1 - m) * w),
+            "forte": dict(a0=m * w, b0=(1 - m) * w),
         }
+        if cmeans is not None:  # Beta com a média e a variância das perdas médias dos clientes
+            mc, vc = float(np.mean(cmeans)), float(np.var(cmeans, ddof=1))
+            soma = mc * (1 - mc) / vc - 1
+            P["empirica"] = dict(a0=mc * soma, b0=(1 - mc) * soma)
+        return P
     # gamma: prior no rate beta. E[k/beta] = k b0/(a0-1).
     m = float(np.mean(others))
-    return {
+    P = {
         "vaga": dict(a0=1e-3, b0=1e-3),
         "principal": dict(a0=2.0, b0=50.0 / k),          # E[média] = k*b0/(a0-1) = 50 Mbps
-        "informativa": dict(a0=n_tr * k, b0=n_tr * m),   # n_tr pseudo-obs. com média m
+        "forte": dict(a0=n_tr * k, b0=n_tr * m),         # n_tr pseudo-obs. com média m
     }
+    if cmeans is not None:  # Gamma nos rates beta_c = k / média_c dos outros clientes, por momentos
+        bc = k / np.asarray(cmeans, float)
+        mb, vb = float(np.mean(bc)), float(np.var(bc, ddof=1))
+        P["empirica"] = dict(a0=mb ** 2 / vb, b0=mb / vb)
+    return P
 
 
 # ------------------------------------------------------------------ atualizações
@@ -127,24 +144,28 @@ def run(df, rng):
             tr, te = split(df, c, v)
             ytr, yte = tr[v].to_numpy(), te[v].to_numpy()
             others = df.loc[df.client != c, v].dropna().to_numpy()
+            od = df.loc[df.client != c, ["client", v]].dropna()
+            if model == "binomial":  # perda média de cada cliente, nas mesmas contagens da verossimilhança
+                od = od.assign(**{v: loss_counts(od[v]) / N_T})
+            cmeans = od.groupby("client", observed=True)[v].mean().to_numpy()
             n_tr = len(ytr)
             info = dict(cliente=c, variável=v, modelo=model, n_treino=n_tr, n_teste=len(yte),
                         inicio_teste=str(te.timestamp.iloc[0])[:16])
             if model == "normal":
                 mu_hat, s2 = normal_mle(ytr)
-                P = priors(model, n_tr, s2=s2, others=others)
+                P = priors(model, n_tr, s2=s2, others=others, cmeans=cmeans)
                 obs_te = (yte.mean(), yte.var())
                 mle_theta = mu_hat
                 fixed = dict(sigma2=s2)
             elif model == "binomial":
                 xtr, xte = loss_counts(ytr), loss_counts(yte)
-                P = priors(model, n_tr, others=others)
+                P = priors(model, n_tr, others=others, cmeans=cmeans)
                 obs_te = (xte.mean(), xte.var())
                 mle_theta = xtr.sum() / (N_T * len(xtr))
                 fixed = dict(n_t=N_T)
             else:
                 k, b_hat = gamma_mle(ytr)
-                P = priors(model, n_tr, k=k, others=others)
+                P = priors(model, n_tr, k=k, others=others, cmeans=cmeans)
                 obs_te = (yte.mean(), yte.var())
                 mle_theta = b_hat
                 fixed = dict(k=k)

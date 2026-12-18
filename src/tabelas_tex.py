@@ -16,7 +16,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import SELECTED, TAB  # noqa: E402
 from load import ROOT, VARS, load_clean  # noqa: E402
-from numeros import fmt  # noqa: E402
+from numeros import MIN_TESTES_SEMANA, fmt  # noqa: E402
 
 OUT = ROOT / "relatorio" / "tabelas"
 NOME = {"dl_mbps": "Throughput de download (Mbps)", "ul_mbps": "Throughput de upload (Mbps)",
@@ -60,12 +60,14 @@ def perfil():
     for c, r in t.iterrows():
         rows.append([c.replace("client", "c"), f(r.dl_med, 0), f(r.ul_med, 0), f(r.rtt_med, 0), f(r.rtt_p90, 0),
                      f(100 * r.perda_media, 2), f(r.rtt_prox, 0), f(r.rtt_dist, 0), f(r.rtt_s07, 0),
-                     " / ".join(f(r[f"dl_sem{w}"], 0) for w in range(1, 5))])
+                     " / ".join(f(r[f"dl_sem{w}"], 0) + ("*" if 0 < r[f"n_sem{w}"] < MIN_TESTES_SEMANA else "")
+                                for w in range(1, 5))])
     return tex_table(["Cliente", "Tput dl", "Tput ul", "RTT", "RTT p90", "Perda", "RTT 01--03", "RTT 04--06",
                       "RTT s07", "Tput dl por semana"], rows, "@{}lrrrrrrrrl@{}",
                      "Perfil por cliente (c$XX$ = client$XX$; s07 = server07): medianas de throughput (Mbps) e RTT de download (ms), p90 do RTT, "
                      "perda média (\\%), RTT mediano em cada grupo de servidores e mediana semanal do "
-                     "throughput de download (dias 1--7, 8--14, 15--21 e 22--30; -- indica semana sem testes).",
+                     "throughput de download (dias 1--7, 8--14, 15--21 e 22--30; -- indica semana sem testes e * "
+                     f"semana com menos de {MIN_TESTES_SEMANA} testes).",
                      "tab:perfil", star=True)
 
 
@@ -171,16 +173,17 @@ def mle_bayes_tab():
              else (r.a0 + r.b0) / (r.an + r.bn))
         rows.append([c.replace("client", "c"), f"{VSHORT[v]} ({PAR[r.modelo]})", sig(r.theta_MLE_treino, 6),
                      sig(r["E[theta|dados]"], 6), fmt(w, "sci2"), fmt(r["dif_rel_%"] / 100, "pct3"),
-                     fmt(g.loc["vaga", "dif_rel_%"] / 100, "pct3"), fmt(g.loc["informativa", "dif_rel_%"] / 100, "pct1"),
-                     fmt(g.loc["informativa", "cobertura_IC95_pred"], "pct1")])
+                     fmt(g.loc["vaga", "dif_rel_%"] / 100, "pct3"), fmt(g.loc["empirica", "dif_rel_%"] / 100, "pct3"),
+                     fmt(g.loc["forte", "dif_rel_%"] / 100, "pct1"),
+                     fmt(g.loc["forte", "cobertura_IC95_pred"], "pct1")])
     return tex_table(["", "Parâmetro", "$\\hat\\theta_{\\mathrm{MLE}}$", "$E[\\theta\\mid r]$",
-                      "Peso da prior", "Dif. principal", "Dif. vaga", "Dif. informativa", "Cobertura inf."],
-                     rows, "@{}llrrrrrrr@{}",
+                      "Peso da prior", "Dif. principal", "Dif. vaga", "Dif. empírica", "Dif. forte", "Cob. forte"],
+                     rows, "@{}llrrrrrrrr@{}",
                      "MLE no treino contra a média da posterior com a prior principal, e diferença relativa "
                      "$(E[\\theta\\mid r]-\\hat\\theta_{\\mathrm{MLE}})/\\hat\\theta_{\\mathrm{MLE}}$ "
                      "com cada prior. O peso da prior é a fração da posterior que vem dela "
                      "($\\tau_n^2/\\tau_0^2$, $(a_0+b_0)/(a_n+b_n)$ ou $a_0/a_n$). A última coluna é a "
-                     "cobertura do intervalo preditivo de 95\\% com a prior informativa.", "tab:mle-bayes",
+                     "cobertura do intervalo preditivo de 95\\% com a prior forte.", "tab:mle-bayes",
                      star=True)
 
 

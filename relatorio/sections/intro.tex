@@ -5,7 +5,7 @@ A qualidade de uma conexão à Internet é descrita, na prática, por três gran
 A plataforma Measurement Lab (M-Lab) coleta essas grandezas em larga escala com o teste NDT (\emph{Network Diagnostic Tool}), que mede o download e o upload entre um cliente e um servidor da plataforma~\cite{mlab2025ndt}.
 Este trabalho analisa um subconjunto dessas medições: \val{n_testes} testes realizados por \val{n_clientes} clientes contra \val{n_servidores} servidores em agosto de 2025.
 
-Medições reais de rede raramente se comportam como as distribuições de livro-texto.
+Medições reais de rede raramente se comportam como as distribuições de livro-texto~\cite{jain1991}.
 O RTT depende da distância física até o servidor, o throughput pode ser limitado tanto pelo plano contratado quanto pelo próprio protocolo TCP (\emph{Transmission Control Protocol}), e a perda varia de um teste para outro.
 Os pares conjugados sugeridos no enunciado (Normal--Normal, Beta--Binomial e Gamma--Gamma) tornam a inferência Bayesiana analítica, mas supõem observações independentes e identicamente distribuídas (IID) vindas de uma única população.
 O objetivo do trabalho é aplicar esses modelos e medir, com os próprios dados, até onde essa simplificação se sustenta.
@@ -17,14 +17,14 @@ A mesma família de modelos sustenta a inferência Bayesiana, que prevê os 30\%
 Por fim, na Parte~2, testes de razão de verossimilhança (LRT, do inglês \emph{likelihood ratio test}) comparam dois servidores e dois clientes.
 
 Três hipóteses iniciais guiam a leitura dos resultados.
-(H1)~O RTT de um teste é determinado principalmente pelo servidor, isto é, pela distância entre cliente e servidor, e não pelo cliente isoladamente.
+(H1)~O RTT de um teste é determinado principalmente pela distância entre o cliente e o servidor de destino, e não por características do cliente isoladamente, como o plano contratado.
 (H2)~O throughput é limitado ou pelo plano do cliente ou pela janela do TCP, de modo que throughput e RTT se relacionam inversamente nos servidores distantes.
 (H3)~Com centenas de observações por cliente, os modelos conjugados estimam bem as médias, mesmo quando falham em descrever a forma das distribuições.
 
-Os resultados confirmam as três hipóteses.
-Os servidores formam três grupos de RTT mediano (\val{gprox_rtt_min}~ms, \val{gdist_rtt_min}--\val{gdist_rtt_max}~ms e, para os clientes mais distantes, \val{gdist_rtt_client12}~ms).
-No cliente mais distante, os logaritmos do throughput e do RTT têm correlação de \val{c12_corr_loglog}, assinatura de uma janela TCP fixa.
+Os resultados confirmam as três hipóteses, com ressalvas.
+Os servidores 01--03 e 04--06 formam dois grupos de RTT mediano (\val{gprox_rtt_min}~ms e \val{gdist_rtt_min}--\val{gdist_rtt_max}~ms), o grupo distante fica a \val{gdist_rtt_client12}~ms de dois clientes, e o \texttt{server07} mistura destinos próximos e distantes.
+Nos servidores distantes, o produto throughput $\times$ RTT fica entre \val{bdp_resto_min} e \val{bdp_resto_max}~MB (megabytes) em \val{bdp_n_resto} dos \val{bdp_n_cli} clientes, assinatura de uma janela TCP fixa.
 As estimativas Bayesianas diferem das de MLE em no máximo \val{bay_dif_max}, e as médias preditivas erram menos de 5\% em \val{bay_n_erro_lt5} das 10 variáveis; já o modelo Normal chega a atribuir \val{mle_c12_rttdl_negmass} de probabilidade a RTTs negativos.
-Na Parte~2, os servidores \texttt{server01} e \texttt{server02} são indistinguíveis em throughput ($W = \val{lrt_s01s02_dl_W}$) e em RTT ($W = \val{lrt_s01s02_rttdl_W}$), enquanto os dois clientes escolhidos diferem com $p \le \val{lrt_c12c13_dl_p}$.
+Na Parte~2, os servidores \texttt{server01} e \texttt{server02} não diferem de forma detectável em throughput ($W = \val{lrt_s01s02_dl_W}$) nem em RTT ($W = \val{lrt_s01s02_rttdl_W}$) e são equivalentes em RTT dentro de $\pm\val{eq_margem_rtt}$~ms, mas a equivalência em throughput não pôde ser demonstrada; os dois clientes escolhidos diferem com $p \le \val{lrt_c12c13_dl_p}$.
 
 O relatório está dividido da seguinte forma: a Seção~\ref{sec:dataset} descreve o dataset e o pré-processamento; a Seção~\ref{sec:eda} apresenta a análise exploratória e a escolha dos modelos; a Seção~\ref{sec:modelagem} trata da MLE e da inferência Bayesiana; a Seção~\ref{sec:teste} apresenta os testes de hipótese; a Seção~\ref{sec:conclusao} discute os resultados e as limitações; e a Seção~\ref{sec:ia} descreve o uso de ferramentas de IA e o repositório do código.

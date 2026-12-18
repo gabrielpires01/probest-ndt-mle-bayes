@@ -17,10 +17,11 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import SELECTED, SERVER_GROUP, TAB  # noqa: E402
-from fig_eda import RTT_DISTANTE_MS, janela_mb  # noqa: E402
+from fig_eda import RTT_DISTANTE_MS, janela_mb, testes_distantes  # noqa: E402
 from load import RAW, ROOT, VARS, load_clean, load_raw  # noqa: E402
 from mle import N_T, gamma_mle, loss_counts  # noqa: E402
 
+MIN_TESTES_SEMANA = 10  # na Tabela 3, medianas semanais com menos testes recebem asterisco
 OUT_JSON = ROOT / "outputs" / "numeros.json"
 OUT_TEX = ROOT / "relatorio" / "numeros.tex"
 TAG = {"client13": "c13", "client12": "c12", "server01": "s01", "server02": "s02"}
@@ -154,7 +155,33 @@ def grupos(df):
         t, r = d.dl_mbps.median(), d.rtt_dl_ms.median()
         put(f"bdp_{c}_tput", t, "f0"); put(f"bdp_{c}_rtt_s", r / 1e3, "f3")
         put(f"bdp_{c}_mbit", t * r / 1e3, "f1"); put(f"bdp_{c}_mb", t * r / 1e3 / 8, "f1")
-    put("janela_mb", janela_mb(df), "f1")
+    put("janela_mb", janela_mb(df), "f2")
+    # produto throughput x RTT por cliente nos servidores distantes (evidência de janela fixa, sem circularidade)
+    d = testes_distantes(df)
+    prod = (d.dl_mbps * d.rtt_dl_ms / 1e3 / 8).groupby(d.client, observed=True).median().sort_values()
+    put("bdp_n_cli", len(prod), "int")
+    baixos = list(prod.index[:2])
+    if sorted(baixos) != ["client05", "client08"]:
+        raise ValueError(f"os dois menores produtos mudaram: {baixos}; revisar o texto da Seção 3.2")
+    put("bdp_c05_mb", prod["client05"], "f2"); put("bdp_c08_mb", prod["client08"], "f2")
+    resto = prod.drop(baixos)
+    put("bdp_n_resto", len(resto), "int")
+    put("bdp_resto_min", resto.min(), "f2"); put("bdp_resto_max", resto.max(), "f2")
+    put("bdp_c12_mb", prod["client12"], "f2")
+    lr = stats.linregress(np.log(d.rtt_dl_ms), np.log(d.dl_mbps))
+    put("loglog_n", len(d), "int")
+    put("loglog_slope", lr.slope, "f2")
+    put("loglog_slope_lo", lr.slope - stats.norm.ppf(0.975) * lr.stderr, "f2")
+    put("loglog_slope_hi", lr.slope + stats.norm.ppf(0.975) * lr.stderr, "f2")
+    # modelo de Mathis et al. (TCP Reno limitado por perda): T = (MSS/RTT) * sqrt(3/2) / sqrt(p)
+    dl = d.dropna(subset=["loss"])
+    MSS = 1448  # bytes: MTU 1500 - 40 (IP+TCP) - 12 (opção de timestamp)
+    p_, rtt_s = dl.loss.mean(), dl.rtt_dl_ms.median() / 1e3
+    put("mathis_mss", MSS, "int")
+    put("mathis_p", p_, "pct1"); put("mathis_rtt_ms", rtt_s * 1e3, "f0")
+    put("mathis_tput", MSS * 8 / rtt_s * np.sqrt(1.5) / np.sqrt(p_) / 1e6, "f1")
+    put("mathis_obs", dl.dl_mbps.median(), "f0")
+    put("dist_loss_zeros_frac", (dl.loss == 0).mean(), "pct0")
     put("rtt_distante_ms", RTT_DISTANTE_MS, "int")
     # multimodalidade do RTT de download (todos os testes)
     r = df.rtt_dl_ms.dropna()
@@ -184,6 +211,7 @@ def perfil(df):
             sel = week[d.index] == w
             row[f"dl_sem{w + 1}"] = d.dl_mbps[sel].median()
             row[f"ul_sem{w + 1}"] = d.ul_mbps[sel].median()
+            row[f"n_sem{w + 1}"] = int(d.dl_mbps[sel].notna().sum())
         rows.append(row)
     t = pd.DataFrame(rows).set_index("cliente")
     t.to_csv(TAB / "perfil_clientes.csv", float_format="%.6g")
@@ -193,8 +221,12 @@ def perfil(df):
     for c in t.index:
         put(f"perfil_{c}_perda_pct", t.loc[c, "perda_media"], "pct1")
     put("n_cli_perda_gt5", int((t.perda_media > 0.05).sum()), "int")
+    put("perfil_min_sem", MIN_TESTES_SEMANA, "int")
     for c in t.index:
         for col in t.columns:
+            if col.startswith("n_sem"):
+                put(f"perfil_{c}_{col}", t.loc[c, col], "int")
+                continue
             f = "f4" if col.startswith("perda_media") else ("f2" if col.endswith("cv") else "f0")
             put(f"perfil_{c}_{col}", t.loc[c, col], f)
     return t
@@ -326,12 +358,12 @@ def bayes_facts(df):
         e = abs(r.E_pred / r.media_teste - 1)
         put(f"{k}_erro", e, "pct1")
         erros.append(e)
-        for pr in ("vaga", "informativa"):
+        for pr in ("vaga", "empirica", "forte"):
             s = allp[(allp.cliente == r.cliente) & (allp["variável"] == r["variável"]) & (allp.prior == pr)].iloc[0]
-            put(f"{k}_dif_{pr}", s["dif_rel_%"] / 100, "pct1" if pr == "informativa" else "pct3")
+            put(f"{k}_dif_{pr}", s["dif_rel_%"] / 100, "pct1" if pr == "forte" else "pct3")
             put(f"{k}_cob_{pr}", s.cobertura_IC95_pred, "pct1")
-            if pr == "informativa":
-                put(f"{k}_post_informativa", s["E[theta|dados]"], "f4")
+            if pr == "forte":
+                put(f"{k}_post_forte", s["E[theta|dados]"], "f4")
     erros = np.array(erros)
     put("bay_n_erro_lt5", int((erros < 0.05).sum()), "int")
     put("bay_erro_min", erros[erros < 0.05].min(), "pct2")
@@ -342,8 +374,24 @@ def bayes_facts(df):
         w_all.append(r.a0 / r.an if r.modelo == "gamma" else r.tnsq / r.t0sq if r.modelo == "normal"
                      else (r.a0 + r.b0) / (r.an + r.bn))
     put("bay_peso_min", min(w_all), "sci1"); put("bay_peso_max", max(w_all), "sci1")
-    inf = allp[allp.prior == "informativa"]["dif_rel_%"].abs() / 100
-    put("bay_inf_dif_min", inf.min(), "pct0"); put("bay_inf_dif_max", inf.max(), "pct0")
+    forte = allp[allp.prior == "forte"]["dif_rel_%"].abs() / 100
+    put("bay_forte_dif_min", forte.min(), "pct0"); put("bay_forte_dif_max", forte.max(), "pct0")
+    emp = allp[allp.prior == "empirica"]
+    put("bay_emp_dif_max", (emp["dif_rel_%"].abs() / 100).max(), "pct2")
+    onde = emp.loc[emp["dif_rel_%"].abs().idxmax(), ["cliente", "variável"]].tolist()
+    if onde != ["client12", "rtt_ul_ms"]:
+        raise ValueError(f"maior efeito da prior empírica mudou para {onde}; revisar o texto da Seção 4.3")
+    pri = res.set_index(["cliente", "variável"]).cobertura_IC95_pred
+    dcob = (emp.set_index(["cliente", "variável"]).cobertura_IC95_pred - pri).abs()
+    put("bay_emp_dcob_max", dcob.max() * 100, "f1")
+    w_emp = [r.a0 / r.an if r.modelo == "gamma" else r.tnsq / r.t0sq if r.modelo == "normal"
+             else (r.a0 + r.b0) / (r.an + r.bn) for _, r in emp.iterrows()]
+    put("bay_emp_peso_max", max(w_emp), "sci1")
+    # desvio padrão da prior empírica do RTT de download (heterogeneidade entre clientes)
+    e = emp[(emp.cliente == "client13") & (emp["variável"] == "rtt_dl_ms")].iloc[0]
+    put("bay_emp_c13_rttdl_tau0", np.sqrt(e.t0sq), "f0")
+    f_ = allp[(allp.prior == "forte") & (allp.cliente == "client13") & (allp["variável"] == "rtt_dl_ms")].iloc[0]
+    put("bay_forte_c13_rttdl_tau0", np.sqrt(f_.t0sq), "f2")
     # mudança de mistura no RTT de upload do client12
     from bayes import split  # noqa: E402
     tr, te = split(df, "client12", "rtt_ul_ms")
@@ -389,6 +437,7 @@ def bayes_facts(df):
     from bayes import priors  # noqa: E402
     pn = priors("normal", 1, s2=1.0, others=[0.0])["principal"]
     put("prior_mu0", pn["mu0"], "f0"); put("prior_tau0", np.sqrt(pn["t0sq"]), "f0")
+    put("prior_mu0_negmass", stats.norm.cdf(0, pn["mu0"], np.sqrt(pn["t0sq"])), "pct0")
     pb = priors("binomial", 1, others=[0.0])["principal"]
     put("prior_a0_beta", pb["a0"], "f0"); put("prior_b0_beta", pb["b0"], "f0")
     pg = priors("gamma", 1, k=1.0, others=[1.0])["principal"]
@@ -430,7 +479,21 @@ def lrt_facts():
         put(f"{k}_icw_lo", r.ic_Welch_lo, "f2"); put(f"{k}_icw_hi", r.ic_Welch_hi, "f2")
         put(f"{k}_rejeita", "rejeita" if r.W > CRIT else "não rejeita", "str")
         put(f"{k}_absdif", abs(r.dif), "f2")
+        put(f"{k}_margem", r.margem_eq, "f1" if r.margem_eq >= 10 else "f0")
+        put(f"{k}_ic90_lo", r.ic90_lo, "f2"); put(f"{k}_ic90_hi", r.ic90_hi, "f2")
+        put(f"{k}_equiv", "sim" if r.equivalente else "não", "str")
+        put(f"{k}_dif80", r.dif_80_poder, "f2" if r.dif_80_poder < 10 else "f0")
+        put(f"{k}_dif80_rel", r.dif_80_poder / r.m, "pct0")
+        if r.modelo == "gamma":
+            put(f"{k}_Wklivre", r.W_k_livre, "f3" if r.W_k_livre < 10 else "f1")
+            put(f"{k}_kklivre", r.k1_k_livre, "f3")
+            put(f"{k}_pklivre", r.p_k_livre, "p")
     put("lrt_n_welch_concorda", int(((res.p_Welch < 0.05) == (res.W > CRIT)).sum()), "int")
+    from lrt import MARGEM_RTT_MS, MARGEM_TPUT_FRAC  # noqa: E402
+    put("eq_margem_rtt", MARGEM_RTT_MS, "f0"); put("eq_margem_tput", MARGEM_TPUT_FRAC, "pct0")
+    s01 = res[res.A == "server01"]
+    put("eq_s0102_n_equiv", int(s01.equivalente.sum()), "int")
+    put("lrt_n_klivre_concorda", int(((res.p_k_livre < 0.05) == (res.W > CRIT))[res.modelo == "gamma"].sum()), "int")
     for (A, B), s in sen.groupby(["A", "B"]):
         k = f"sen_{TAG[A]}{TAG[B]}"
         for v, sv in s.groupby("variável"):
@@ -462,6 +525,12 @@ def independencia(df):
         d = df[df.client == c]  # já ordenado por timestamp em load_clean
         acs = {v: r1(d[v]) for v in cont}
         put(f"ac1_{TAG[c]}_maxabs", max(abs(a) for a in acs.values()), "f2")
+        vmax = max(acs, key=lambda v: abs(acs[v]))
+        n = int(d[vmax].notna().sum()); rho = acs[vmax]
+        put(f"ac1_{TAG[c]}_banda", 2 / np.sqrt(n), "f2")
+        put(f"ac1_{TAG[c]}_neff", n * (1 - rho) / (1 + rho), "int")
+        put(f"ac1_{TAG[c]}_n", n, "int")
+        put(f"ac1_{TAG[c]}_inflacao", (1 + rho) / (1 - rho), "f1")
         for v, a in acs.items():
             put(f"ac1_{TAG[c]}_{VTAG[v]}", a, "f2")
     # séries cliente-servidor nos servidores 01 e 02 (throughput de download)
@@ -471,11 +540,15 @@ def independencia(df):
     put("ac1_s0102_n_series", len(ser), "int")
     put("ac1_s0102_dl_n_alto", len(alto), "int")
     put("ac1_s0102_dl_max", max(x[2] for x in ser), "f2")
-    put("ac1_s0102_dl_clientes_alto", ", ".join(sorted({f"\\texttt{{{x[0]}}}" for x in alto})), "str")
+    cl = sorted({f"do \\texttt{{{x[0]}}}" for x in alto})
+    put("ac1_s0102_dl_clientes_alto", ", ".join(cl[:-1]) + " e " + cl[-1] if len(cl) > 1 else cl[0], "str")
     # teste t pareado: média por cliente em cada servidor (cliente como bloco)
     for v in cont:
         m = d.groupby(["client", "server"], observed=True)[v].mean().unstack()
-        put(f"par_s0102_{VTAG[v]}_p", stats.ttest_rel(m.server01, m.server02).pvalue, "f3")
+        tt = stats.ttest_rel(m.server01, m.server02)
+        put(f"par_s0102_{VTAG[v]}_p", tt.pvalue, "f3")
+        ci = tt.confidence_interval(0.90)
+        put(f"par_s0102_{VTAG[v]}_ic90_lo", ci.low, "f2"); put(f"par_s0102_{VTAG[v]}_ic90_hi", ci.high, "f2")
     put("par_s0102_n", len(m), "int")
 
 

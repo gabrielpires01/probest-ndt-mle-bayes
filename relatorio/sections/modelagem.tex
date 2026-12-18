@@ -7,7 +7,7 @@ A Seção~\ref{sec:mle} estima os parâmetros por máxima verossimilhança e ava
 \subsection{Máxima Verossimilhança}
 \label{sec:mle}
 
-O estimador de máxima verossimilhança $\hat\theta_{\mathrm{MLE}}$ é o valor do parâmetro que maximiza a log-verossimilhança $\ell(\theta)=\sum_i \log f(x_i\mid\theta)$ da amostra.
+O estimador de máxima verossimilhança $\hat\theta_{\mathrm{MLE}}$ é o valor do parâmetro que maximiza a log-verossimilhança $\ell(\theta)=\sum_i \log f(x_i\mid\theta)$ da amostra~\cite{casella2002}.
 Para o throughput $y_1,\dots,y_n$ com modelo Gamma de forma $k$ e taxa $\beta$,
 \begin{equation}
 \ell(k,\beta)=nk\log\beta-n\log\Gamma(k)+(k-1)\textstyle\sum\log y_i-\beta\sum y_i .
@@ -19,7 +19,7 @@ Igualar $\partial\ell/\partial\beta$ a zero dá $\hat\beta=k/\bar y$; substituin
 \label{eq:k-mle}
 \end{equation}
 em que $\psi$ é a função digama, a derivada de $\log\Gamma$.
-A Equação~\eqref{eq:k-mle} não tem solução fechada e foi resolvida pelo método de Newton--Raphson; o resultado difere do \texttt{scipy.stats.gamma.fit} em no máximo \val{mle_check_max} (diferença relativa).
+A Equação~\eqref{eq:k-mle} não tem solução fechada e foi resolvida pelo método de Newton--Raphson, partindo da aproximação de Minka~\cite{minka2002}; o resultado difere do \texttt{scipy.stats.gamma.fit} em no máximo \val{mle_check_max} (diferença relativa).
 
 Os outros dois modelos têm estimadores fechados.
 Para o RTT com modelo Normal, $\hat\mu=\bar r$ e $\hat\sigma^2=\frac{1}{n}\sum_i(r_i-\bar r)^2$, com divisor $n$, e não $n-1$ como na variância amostral da Seção~\ref{sec:eda}.
@@ -30,6 +30,7 @@ A Tabela~\ref{tab:mle} traz os valores.
 
 Os diagnósticos mostram que quase todos os modelos se ajustam mal, por motivos que a análise exploratória já indicava (Figuras~\ref{fig:mle-c13} e~\ref{fig:mle-c12}).
 Além do histograma com a densidade ajustada e do QQ plot pedidos no enunciado, a Tabela~\ref{tab:mle} resume o ajuste pela estatística $D$ de Kolmogorov--Smirnov (KS), a maior distância entre a função de distribuição empírica e a do modelo.
+Como os parâmetros foram estimados com os mesmos dados, o $p$-valor usual do teste KS não vale~\cite{lilliefors1967}; usamos $D$ só como medida descritiva.
 O único ajuste razoável é a Gamma do upload do \texttt{client12} ($D=\val{mle_c12_ul_ks}$), cuja distribuição tem um único pico e leve assimetria.
 Nos demais casos, quatro problemas se destacam.
 
@@ -69,44 +70,65 @@ A escolha quase não muda as médias preditivas (no máximo \val{var_dEpred_max}
 No RTT de upload do \texttt{client13}, por exemplo, $\hat\sigma^2$ vale \val{var_c13_rttul_s2_tr}~ms$^2$ no treino e \val{var_c13_rttul_s2_all}~ms$^2$ com todos os dados, porque os dois testes mais lentos desse cliente (\val{c13_rttul_te_altos}~ms) estão no período de teste, enquanto o maior RTT do treino é de \val{c13_rttul_tr_max}~ms: usar todos os dados seria antecipar o que se quer prever.
 
 \paragraph{Priors.}
-Usamos três priors por modelo (Tabela~\ref{tab:priors}).
+As priors conjugadas seguem os capítulos~2 e~3 de Gelman et al.~\cite{gelman2013bda}.
+Usamos quatro priors por modelo (Tabela~\ref{tab:priors}).
 A principal é fracamente informativa: centrada em valores plausíveis para redes domésticas, mas larga o bastante para que os dados dominem.
-A vaga quase não carrega informação, e a informativa é construída com os outros 12 clientes, com peso igual ao do treino, para tornar visível o efeito da prior.
+A vaga quase não carrega informação.
+As outras duas usam os outros 12 clientes e entram na análise de sensibilidade.
+A empírica é um Bayes empírico: tem a média e a variância das médias desses clientes, de modo que sua largura representa a heterogeneidade entre clientes.
+A forte usa a mesma informação, mas com variância $\sigma^2/n$, isto é, com peso igual ao do treino, como se os outros clientes fossem a mesma população.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Priors usadas nos modelos Normal--Normal (RTT), Beta--Binomial (perda) e Gamma--Gamma (throughput). A principal é a do texto; as outras duas entram na análise de sensibilidade (Seção~\ref{sec:mle-bayes}). Na informativa, $m$ é a média da variável nos outros 12 clientes e $n$ o tamanho do treino.}
+\caption{Priors usadas nos modelos Normal--Normal (RTT), Beta--Binomial (perda) e Gamma--Gamma (throughput). A principal é a do texto; as outras três entram na análise de sensibilidade (Seção~\ref{sec:mle-bayes}). Nas duas últimas colunas, $\bar m_c$ e $s_c^2$ são a média e a variância das médias dos outros 12 clientes, $m$ é a média de todas as observações desses clientes e $n$ é o tamanho do treino; na Gamma, $\beta_c=k/m_c$ é a taxa que cada um desses clientes teria com o $k$ do cliente analisado.}
 \label{tab:priors}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.13\columnwidth}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.23\columnwidth}>{\raggedright\arraybackslash}p{0.28\columnwidth}@{}}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
 \toprule
-Modelo & Principal & Vaga & Informativa \\
+Modelo & Principal & Vaga & Empírica (entre clientes) & Forte \\
 \midrule
-RTT & $\mu\sim N(\val{prior_mu0},\,\val{prior_tau0}^2)$ & $\mu\sim N(0,\,\tau_0^2)$, $\tau_0^2=\val{prior_vaga_t0sq}$ & $\mu\sim N(m,\,\sigma^2/n)$ \\
-Perda & $p\sim\mathrm{Beta}(\val{prior_a0_beta},\val{prior_b0_beta})$, uniforme & $\mathrm{Beta}(0{,}5;\,0{,}5)$, de Jeffreys & $\mathrm{Beta}(a_0,b_0)$, $a_0=m\,n\,n_t$, $b_0=(1-m)\,n\,n_t$ \\
-Through\-put & $\beta\sim\mathrm{Gamma}(\val{prior_a0_gamma},\,b_0)$, com $b_0$ tal que $E[k/\beta]=\val{prior_media_gamma}$~Mbps & $\mathrm{Gamma}(a_0,b_0)$, $a_0=b_0=0{,}001$ & $\mathrm{Gamma}(a_0,b_0)$, $a_0=n\,k$, $b_0=n\,m$ \\
+RTT & $\mu\sim N(\val{prior_mu0},\,\val{prior_tau0}^2)$ & $\mu\sim N(0,\,\tau_0^2)$, $\tau_0^2=\val{prior_vaga_t0sq}$ & $\mu\sim N(\bar m_c,\,s_c^2)$ & $\mu\sim N(m,\,\sigma^2/n)$ \\
+Perda & $p\sim\mathrm{Beta}(\val{prior_a0_beta},\val{prior_b0_beta})$, uniforme & $\mathrm{Beta}(0{,}5;\,0{,}5)$, de Jeffreys & Beta com média $\bar m_c$ e variância $s_c^2$ (momentos) & $\mathrm{Beta}(a_0,b_0)$, $a_0=m\,n\,n_t$, $b_0=(1-m)\,n\,n_t$ \\
+Through\-put & $\beta\sim\mathrm{Gamma}(\val{prior_a0_gamma},\,b_0)$, com $b_0$ tal que $E[k/\beta]=\val{prior_media_gamma}$~Mbps & $\mathrm{Gamma}(a_0,b_0)$, $a_0=b_0=0{,}001$ & Gamma com a média e a variância dos $\beta_c$ (momentos) & $\mathrm{Gamma}(a_0,b_0)$, $a_0=n\,k$, $b_0=n\,m$ \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 A prior principal da Normal, centrada em \val{prior_mu0}~ms com desvio padrão de \val{prior_tau0}~ms, cobre do RTT de rede local ao intercontinental.
+Ela põe \val{prior_mu0_negmass} da massa em $\mu<0$, o que é fisicamente impossível, mas não tem efeito prático, porque os dados dominam a posterior (Seção~\ref{sec:mle-bayes}).
 A Beta(1,1) é uniforme em $[0,1]$ e equivale a duas pseudo-observações, contra centenas de milhares de pacotes no treino.
-Na Gamma, $a_0=\val{prior_a0_gamma}$ garante que a média da preditiva exista ($a_n>1$ e $a_n>2$ nas Equações~\eqref{eq:pred-gamma-e} e~\eqref{eq:pred-gamma-v}) e $b_0$ é escolhido para que a vazão média esperada a priori seja de \val{prior_media_gamma}~Mbps, um valor modesto que os dados corrigem facilmente.
+Na Gamma, a média a priori da vazão $k/\beta$ é $k\,b_0/(a_0-1)$, que só existe se $a_0>1$; $a_0=\val{prior_a0_gamma}$ é o menor inteiro que garante isso, e $b_0$ é escolhido para que essa média seja de \val{prior_media_gamma}~Mbps, um valor modesto que os dados corrigem facilmente.
+Como $b_0=\val{prior_media_gamma}/k$ e $k$ é estimado no treino, a prior usa os dados de forma indireta: ela fixa a média a priori da vazão, não a taxa.
+As condições $a_n>1$ e $a_n>2$ das Equações~\eqref{eq:pred-gamma-e} e~\eqref{eq:pred-gamma-v} valem para qualquer $a_0>0$, porque $a_n=a_0+nk$ e $nk$ é grande.
 
 \paragraph{Posterior e preditiva.}
-Pela conjugação, a posterior pertence à família da prior e seus parâmetros têm forma fechada (Equações~4--5, 10--11 e 20--21 do enunciado).
-Na Normal, $1/\tau_n^2=1/\tau_0^2+n/\sigma^2$ e $\mu_n=\tau_n^2(\mu_0/\tau_0^2+n\bar r/\sigma^2)$: a média da posterior é uma média ponderada pelas precisões (inversos das variâncias) da prior e dos dados.
-Na Beta, $a_n=a_0+x_{\mathrm{tot}}$ e $b_n=b_0+n_{\mathrm{tot}}-x_{\mathrm{tot}}$; na Gamma, $a_n=a_0+nk$ e $b_n=b_0+\sum_i y_i$.
-A distribuição preditiva de uma nova observação integra a verossimilhança sobre a posterior, e tem média e variância
+Pela conjugação, a posterior pertence à família da prior e seus parâmetros têm forma fechada.
+Na Normal, $\mu\mid r\sim N(\mu_n,\tau_n^2)$; na Beta, $p\mid D\sim\mathrm{Beta}(a_n,b_n)$; na Gamma, $\beta\mid y\sim\mathrm{Gamma}(a_n,b_n)$, com
 \begin{align}
-R_{\mathrm{novo}}\mid r &\sim N(\mu_n,\ \sigma^2+\tau_n^2), \label{eq:pred-normal}\\
+\tau_n^2 &= \big(1/\tau_0^2+n/\sigma^2\big)^{-1}, \label{eq:post-tau}\\
+\mu_n &= \tau_n^2\big(\mu_0/\tau_0^2+n\bar r/\sigma^2\big), \label{eq:post-mu}\\
+(a_n,b_n) &= (a_0+x_{\mathrm{tot}},\ b_0+n_{\mathrm{tot}}-x_{\mathrm{tot}}), \label{eq:post-beta}\\
+(a_n,b_n) &= \big(a_0+nk,\ b_0+\textstyle\sum_i y_i\big), \label{eq:post-gamma}
+\end{align}
+em que $x_{\mathrm{tot}}=\sum_t x_t$ é o total de pacotes perdidos e $n_{\mathrm{tot}}=n\,n_t$ o total enviado no treino.
+Na Equação~\eqref{eq:post-mu}, a média da posterior é uma média ponderada pelas precisões (inversos das variâncias) da prior e dos dados.
+
+A distribuição preditiva de uma nova observação integra a verossimilhança sobre a posterior, $p(\text{novo}\mid\text{dados})=\int p(\text{novo}\mid\theta)\,p(\theta\mid\text{dados})\,d\theta$.
+Na Normal, o resultado é outra Normal; na Binomial, uma Beta-Binomial com $n^\star=n_t$ pacotes; na Gamma, uma Beta-prime escalada por $b_n$:
+\begin{gather}
+R_{\mathrm{novo}}\mid r \sim N(\mu_n,\ \sigma^2+\tau_n^2), \label{eq:pred-normal}\\
+P(X_{\mathrm{novo}}=x\mid D)=\binom{n^\star}{x}\frac{B(a_n+x,\,b_n+n^\star-x)}{B(a_n,b_n)}, \label{eq:pred-beta-pmf}\\
+p(y_{\mathrm{novo}}\mid y)=\frac{\Gamma(k+a_n)}{\Gamma(k)\Gamma(a_n)\,b_n}\,u^{k-1}(1+u)^{-(k+a_n)}, \label{eq:pred-gamma-pdf}
+\end{gather}
+com $x=0,1,\dots,n^\star$, $u=y_{\mathrm{novo}}/b_n>0$ e $B(a,b)=\Gamma(a)\Gamma(b)/\Gamma(a+b)$ a função Beta.
+A média da preditiva Normal é $\mu_n$, e as demais médias e variâncias são
+\begin{align}
 E[X_{\mathrm{novo}}\mid D] &= n^\star\tfrac{a_n}{a_n+b_n}, \label{eq:pred-beta}\\
 \mathrm{Var}[X_{\mathrm{novo}}\mid D] &= n^\star\tfrac{a_nb_n(a_n+b_n+n^\star)}{(a_n+b_n)^2(a_n+b_n+1)}, \label{eq:pred-beta-v}\\
 E[Y_{\mathrm{novo}}\mid y] &= \tfrac{k\,b_n}{a_n-1}, \label{eq:pred-gamma-e}\\
 \mathrm{Var}[Y_{\mathrm{novo}}\mid y] &= \tfrac{k(k+a_n-1)\,b_n^2}{(a_n-1)^2(a_n-2)}, \label{eq:pred-gamma-v}
 \end{align}
-em que $X_{\mathrm{novo}}$ segue uma Beta-Binomial com $n^\star=n_t$ pacotes e $Y_{\mathrm{novo}}$ segue uma Beta-prime escalada por $b_n$.
 Conferimos essas fórmulas de duas formas: a posterior Normal calculada numa grade de valores de $\mu$ coincide com a fórmula até \val{bay_grid_max}, e as médias e variâncias preditivas coincidem com \val{bay_mc_n} sorteios de Monte Carlo (sortear o parâmetro da posterior e depois a observação) com diferença máxima de \val{bay_mc_max}.
 
 \input{tabelas/bayes}
@@ -122,6 +144,7 @@ Conferimos essas fórmulas de duas formas: a posterior Normal calculada numa gra
 As médias preditivas acertam: o erro relativo fica entre \val{bay_erro_min} e \val{bay_erro_max_ok} em \val{bay_n_erro_lt5} das 10 variáveis (Tabela~\ref{tab:bayes} e Figura~\ref{fig:bayes-pred}).
 As duas exceções são do \texttt{client12}.
 No RTT de upload, a previsão de \val{bay_c12_rttul_Epred}~ms contra \val{bay_c12_rttul_mte}~ms observados (erro de \val{bay_c12_rttul_erro}) reflete uma mudança na mistura de destinos: a fração de testes acima de 150~ms cai de \val{c12_rttul_frac150_tr} no treino para \val{c12_rttul_frac150_te} no teste.
+Como o modelo ignora o servidor de destino, ele não tem como acompanhar essa mudança.
 Na perda, a previsão de \val{bay_c12_loss_Epred} contra \val{bay_c12_loss_mte} perdas por 1000 pacotes é um erro relativo de \val{bay_c12_loss_erro}, mas corresponde a uma queda da perda média de \val{c12_loss_tr} para \val{c12_loss_te}.
 
 As variâncias são o ponto fraco.
@@ -145,10 +168,15 @@ A prior vaga reproduz o MLE ainda mais de perto.
 
 \input{tabelas/mle_bayes}
 
-A prior informativa mostra o custo de uma prior errada.
-Ela resume os outros 12 clientes, que são populações diferentes, e, com peso igual ao do treino, puxa a posterior para o meio do caminho: as estimativas mudam entre \val{bay_inf_dif_min} e \val{bay_inf_dif_max}.
-A previsão desaba junto: a cobertura do RTT de download do \texttt{client13} cai de \val{bay_c13_rttdl_cob} para \val{bay_c13_rttdl_cob_informativa}, e a da perda do \texttt{client12} vai a \val{bay_c12_loss_cob_informativa}.
-A ponderação por precisão só é útil se a prior descrever a mesma população que os dados.
+A prior empírica, que representa a heterogeneidade entre clientes, também quase não muda as estimativas: a maior diferença é de \val{bay_emp_dif_max}, no RTT de upload do \texttt{client12}, e as coberturas não mudam (diferença máxima de \val{bay_emp_dcob_max} ponto percentual).
+O \texttt{client12} é onde ela pesa mais (peso de até \val{bay_emp_peso_max}), por dois motivos: ele é atípico, com RTT médio longe do dos outros clientes, e seu $\sigma^2$ é grande, o que torna cada teste pouco informativo.
+A posterior é então puxada levemente para a média dos clientes, o encolhimento típico de um modelo hierárquico.
+
+A prior forte mostra o custo de uma prior com a variância errada.
+Ela usa os mesmos 12 clientes, mas trata a média deles como se viesse da mesma população: no RTT de download do \texttt{client13}, seu desvio padrão é de \val{bay_forte_c13_rttdl_tau0}~ms, contra \val{bay_emp_c13_rttdl_tau0}~ms na empírica.
+Com peso igual ao do treino, ela puxa a posterior para o meio do caminho, e as estimativas mudam entre \val{bay_forte_dif_min} e \val{bay_forte_dif_max}.
+A previsão desaba junto: a cobertura do RTT de download do \texttt{client13} cai de \val{bay_c13_rttdl_cob} para \val{bay_c13_rttdl_cob_forte}, e a da perda do \texttt{client12} vai a \val{bay_c12_loss_cob_forte}.
+A mesma informação é inofensiva com a variância certa e destrutiva com a errada: a ponderação por precisão só funciona se a variância da prior representar a incerteza real sobre o parâmetro.
 
 A incerteza sobre o parâmetro, por fim, é pequena perto da variação entre testes.
 No RTT de download do \texttt{client13}, $\tau_n^2=\val{bay_c13_rttdl_tnsq}$~ms$^2$, contra $\sigma^2=\val{bay_c13_rttdl_s2fix}$~ms$^2$; assim, a variância preditiva $\sigma^2+\tau_n^2$ da Equação~\eqref{eq:pred-normal} é quase toda variação natural do RTT, e não dúvida sobre $\mu$.

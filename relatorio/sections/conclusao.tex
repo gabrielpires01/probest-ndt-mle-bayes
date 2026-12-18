@@ -5,19 +5,21 @@
 
 As três hipóteses da introdução se confirmam, com ressalvas.
 O RTT depende da distância até o destino real do teste (H1): os servidores formam um grupo próximo e um distante, e o \texttt{server07} mistura os dois (Seção~\ref{sec:eda-servidores}).
-O throughput é limitado ou pelo plano ou pela janela do TCP (H2): o \texttt{client13} fica num patamar, com 90\% dos downloads entre \val{c13_dl_p05} e \val{c13_dl_p95}~Mbps, enquanto o \texttt{client12} segue a reta janela/RTT, com correlação de \val{c12_corr_loglog} entre os logaritmos.
+O throughput é limitado ou pelo plano ou pela janela do TCP (H2): o \texttt{client13} fica num patamar, com 90\% dos downloads entre \val{c13_dl_p05} e \val{c13_dl_p95}~Mbps, enquanto nos servidores distantes o produto throughput $\times$ RTT fica entre \val{bdp_resto_min} e \val{bdp_resto_max}~MB em \val{bdp_n_resto} dos \val{bdp_n_cli} clientes, e a perda observada é alta demais para explicar a vazão por um TCP controlado por perdas.
 Os modelos conjugados estimam bem as médias, mas não a forma das distribuições (H3).
 
 Na Parte~1, a média preditiva fica a menos de \val{bay_erro_max_ok} da média do teste em \val{bay_n_erro_lt5} das 10 variáveis.
-Os dois erros grandes, ambos no \texttt{client12}, vêm de mudanças no período de teste, e não do método: a fração de testes distantes cai, e a perda média diminui.
+Os dois erros grandes, ambos no \texttt{client12}, vêm de mudanças no período de teste: a fração de testes distantes cai, e a perda média diminui.
+São falhas do modelo, que ignora o servidor de destino e supõe uma distribuição estável no tempo, e não da inferência Bayesiana em si.
 As variâncias e as coberturas dos intervalos preditivos, ao contrário, revelam o modelo errado: intervalos estreitos demais para a perda sobredispersa e largos demais, com RTTs negativos, para o \texttt{client12} bimodal.
 
 O MLE e a média da posterior com a prior principal diferem em no máximo \val{bay_dif_max}, porque centenas de testes pesam muito mais que a prior.
-A prior só altera as estimativas quando tem peso comparável ao dos dados: a prior informativa, construída com os outros 12 clientes, desloca as estimativas entre \val{bay_inf_dif_min} e \val{bay_inf_dif_max} e derruba as coberturas.
+Uma prior construída com os outros 12 clientes muda as estimativas em no máximo \val{bay_emp_dif_max} quando sua variância representa a heterogeneidade entre clientes, mas as desloca entre \val{bay_forte_dif_min} e \val{bay_forte_dif_max}, e derruba as coberturas, quando recebe peso igual ao do treino.
 Em amostras deste tamanho, portanto, a escolha da prior importa menos que a escolha do modelo.
 
-Na Parte~2, o \texttt{server01} e o \texttt{server02} não têm diferença detectável de throughput nem de RTT, e o \texttt{client12} e o \texttt{client13} diferem em todas as variáveis.
-As decisões resistem à troca de $k$ e $\sigma^2$, ao teste de Welch e ao teste pareado da Seção~\ref{sec:limitacoes}.
+Na Parte~2, o \texttt{server01} e o \texttt{server02} não têm diferença detectável de throughput nem de RTT; o teste de equivalência mostra que são equivalentes em RTT dentro de $\pm\val{eq_margem_rtt}$~ms, mas não demonstra equivalência de throughput dentro de $\pm\val{eq_margem_tput}$.
+O \texttt{client12} e o \texttt{client13} diferem em todas as variáveis.
+As decisões resistem à troca de $k$ e $\sigma^2$, a deixar $k$ livre, ao teste de Welch e ao teste pareado da Seção~\ref{sec:limitacoes}.
 
 \subsection{Limitações}
 \label{sec:limitacoes}
@@ -38,10 +40,13 @@ Um modelo hierárquico, com $p_t\sim\mathrm{Beta}$ por teste, explicaria a sobre
 
 \paragraph{Independência.}
 Todos os modelos supõem testes IID.
-Nas séries de cada cliente, em ordem de tempo, a autocorrelação de defasagem 1 é pequena: no máximo \val{ac1_c13_maxabs} em módulo no \texttt{client13} e \val{ac1_c12_maxabs} no \texttt{client12}, no upload.
-Nas séries de um cliente contra um mesmo servidor, porém, \val{ac1_s0102_dl_n_alto} das \val{ac1_s0102_n_series} séries do \texttt{server01} e do \texttt{server02} têm autocorrelação acima de 0,5 no download (até \val{ac1_s0102_dl_max}), todas de \val{ac1_s0102_dl_clientes_alto}, que mudam de patamar ao longo do mês.
+Nas séries de cada cliente, em ordem de tempo, a autocorrelação de defasagem 1 do \texttt{client13} fica abaixo de \val{ac1_c13_maxabs} em módulo em todas as variáveis.
+No \texttt{client12}, ela é desprezível exceto no throughput de upload, em que vale \val{ac1_c12_maxabs}, fora da banda de $\pm\val{ac1_c12_banda}$ ($2/\sqrt{n}$) esperada sob independência.
+Uma autocorrelação desse tamanho reduz o tamanho efetivo da amostra de \val{ac1_c12_n} para cerca de \val{ac1_c12_neff} testes e faz a variância da média ser cerca de \val{ac1_c12_inflacao} vez a calculada sob a hipótese IID.
+Nas séries de um cliente contra um mesmo servidor, porém, \val{ac1_s0102_dl_n_alto} das \val{ac1_s0102_n_series} séries do \texttt{server01} e do \texttt{server02} têm autocorrelação acima de 0,5 no download (até \val{ac1_s0102_dl_max}), todas \val{ac1_s0102_dl_clientes_alto}, que mudam de patamar ao longo do mês.
 Testes do mesmo cliente também se parecem entre si, de modo que a amostra de cada servidor reúne grupos correlacionados.
 Para checar se isso altera a Parte~2, comparamos as médias de cada cliente nos dois servidores com um teste $t$ pareado, que usa o cliente como bloco e só \val{par_s0102_n} pares: os $p$-valores são \val{par_s0102_dl_p} no throughput e \val{par_s0102_rttdl_p} no RTT de download, e a conclusão se mantém.
+Os IC de 90\% das diferenças pareadas, de \val{par_s0102_rttdl_ic90_lo} a \val{par_s0102_rttdl_ic90_hi}~ms no RTT e de \val{par_s0102_dl_ic90_lo} a \val{par_s0102_dl_ic90_hi}~Mbps no throughput, repetem o resultado do teste de equivalência: o RTT cabe na margem de \val{eq_margem_rtt}~ms, e o throughput não cabe na de \val{eq_margem_tput}.
 
 \paragraph{Alcance dos dados.}
 Os dados cobrem \val{n_clientes} clientes durante um mês, com início tardio ou interrupções em \val{n_clientes_lacuna} deles (Seção~\ref{sec:dataset}).
@@ -52,4 +57,4 @@ As conclusões valem para esses clientes e servidores, e não para a Internet em
 Este trabalho aplicou estatística descritiva, máxima verossimilhança, inferência Bayesiana conjugada e testes de razão de verossimilhança às medições NDT.
 A análise exploratória mostrou que o throughput e o RTT dependem do plano do cliente e da distância até o servidor, e foi essa estrutura que determinou onde os modelos funcionam.
 Com centenas de testes por cliente, MLE e Bayes concordam e acertam as médias, e a qualidade da previsão é limitada pela forma do modelo, não pela prior.
-Os testes de hipótese mostram que dois servidores próximos são intercambiáveis e que os dois clientes escolhidos diferem, conclusões que não dependem das suposições paramétricas mais frágeis.
+Os testes de hipótese mostram que dois servidores próximos são equivalentes em RTT e não diferem de forma detectável em throughput, e que os dois clientes escolhidos diferem, conclusões que não dependem das suposições paramétricas mais frágeis.
